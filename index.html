@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HR Board">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<title>💣 HR BOARD // PropFinder HR Model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0d12;
+    --bg-panel: #121820;
+    --bg-card: #1a222d;
+    --border: #243040;
+    --text: #e8ecf1;
+    --text-dim: #8a96a6;
+    --text-faint: #4a5668;
+    --teal: #00d4b4;
+    --amber: #ffb347;
+    --gold: #ffd700;
+    --red: #ff4757;
+    --green: #2ed573;
+    --purple: #9b7cff;
+    --elite: linear-gradient(135deg, #ffd700, #ffb347);
+    --prime: linear-gradient(135deg, #00d4b4, #0099cc);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 10% 10%, rgba(0,212,180,0.04) 0%, transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(255,179,71,0.04) 0%, transparent 40%);
+  }
+  header {
+    background: linear-gradient(180deg, rgba(18,24,32,0.95) 0%, rgba(10,13,18,0.95) 100%);
+    border-bottom: 2px solid var(--teal);
+    padding: 20px 24px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .header-content {
+    display: flex; justify-content: space-between; align-items: center;
+    max-width: 1800px; margin: 0 auto; flex-wrap: wrap; gap: 12px;
+  }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 42px; letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--amber) 50%, var(--teal) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-dim); letter-spacing: 3px; text-transform: uppercase; margin-top: 2px; }
+  .status-bar { display: flex; gap: 16px; font-family: 'DM Mono', monospace; font-size: 11px; }
+  .status-item { display: flex; flex-direction: column; align-items: flex-end; }
+  .status-label { color: var(--text-faint); letter-spacing: 1.5px; text-transform: uppercase; }
+  .status-value { color: var(--teal); font-weight: 500; font-size: 14px; margin-top: 2px; }
+  .container { max-width: 1800px; margin: 0 auto; padding: 24px; }
+  .section { margin-bottom: 32px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: var(--text); }
+  .section-title .accent { color: var(--teal); }
+
+  /* Primary tabs for Data/Top Hitters/By Game */
+  .main-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    margin-bottom: 20px;
+    position: sticky;
+    top: 80px;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+  }
+  .main-tab {
+    flex: 1;
+    padding: 12px 16px;
+    background: transparent;
+    color: var(--text-dim);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+    font-weight: 500;
+    -webkit-tap-highlight-color: rgba(0,212,180,0.2);
+  }
+  .main-tab:hover { color: var(--text); background: var(--bg-card); }
+  .main-tab.active {
+    background: var(--bg-card);
+    color: var(--teal);
+    box-shadow: inset 0 -2px 0 var(--teal);
+  }
+  .main-tab-count {
+    display: inline-block;
+    margin-left: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 6px;
+    background: rgba(0,212,180,0.1);
+    border-radius: 10px;
+    vertical-align: middle;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* By-game cards */
+  .bygame-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px;
+  }
+  .bygame-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bygame-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--teal), var(--amber));
+  }
+  .bygame-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bygame-teams {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1.5px;
+    color: var(--text);
+  }
+  .bygame-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 1px;
+    text-align: right;
+  }
+  .bygame-pitchers {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    margin-bottom: 12px;
+    padding: 8px;
+    background: var(--bg-card);
+    border-radius: 4px;
+  }
+  .bygame-pitcher { display: flex; flex-direction: column; gap: 2px; }
+  .bygame-pitcher .phand {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 5px;
+    margin-left: 4px;
+    background: rgba(255,179,71,0.15);
+    color: var(--amber);
+    border-radius: 2px;
+    font-weight: 700;
+  }
+  .bygame-pitcher .phand.lhp { background: rgba(0,212,180,0.15); color: var(--teal); }
+  .bygame-pitcher-label {
+    font-size: 9px; color: var(--text-faint);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .bygame-pitcher-name { color: var(--text); font-weight: 500; }
+
+  .bygame-hitter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    margin-bottom: 4px;
+    background: var(--bg-card);
+    border-radius: 4px;
+    border-left: 3px solid var(--border);
+  }
+  .bygame-hitter.h1 { border-left-color: var(--gold); }
+  .bygame-hitter.h2 { border-left-color: var(--amber); }
+  .bygame-hitter.h3 { border-left-color: var(--teal); }
+  .bygame-hitter.h4 { border-left-color: var(--purple); }
+  .bygame-hitter-info { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+  .bygame-hitter-name {
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700;
+    color: var(--text);
+  }
+  .bygame-hitter-meta {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    color: var(--text-dim); letter-spacing: 0.5px;
+  }
+  .bygame-hitter-score {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; line-height: 1;
+    color: var(--teal);
+    margin-left: 10px;
+  }
+  .bygame-hitter-odds {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--amber); margin-top: 2px;
+  }
+  .upload-grid { display: flex; flex-direction: column; gap: 16px; }
+  .upload-sub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .upload-group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .upload-group-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--amber);
+  }
+  .upload-group-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 1px;
+  }
+  .upload-card {
+    background: var(--bg-panel); border: 1px dashed var(--border);
+    border-radius: 8px; padding: 14px; transition: all 0.2s;
+    position: relative; cursor: pointer; display: block;
+    -webkit-tap-highlight-color: rgba(0,212,180,0.2);
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .upload-card:hover { border-color: var(--teal); background: var(--bg-card); }
+  .upload-card.loaded { border: 1px solid var(--teal); border-style: solid; background: linear-gradient(135deg, rgba(0,212,180,0.08) 0%, var(--bg-panel) 100%); }
+  .upload-card.dragging { border-color: var(--amber); background: rgba(255,179,71,0.05); }
+  .upload-category { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); margin-bottom: 4px; }
+  .upload-card.loaded .upload-category { color: var(--teal); }
+  .upload-title { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .upload-status { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-faint); }
+  .upload-card.loaded .upload-status { color: var(--teal); }
+  .upload-card input[type="file"] {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+    opacity: 0;
+  }
+  .upload-card .clear-btn {
+    position: absolute;
+    top: 8px; right: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-faint);
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    z-index: 2;
+    font-family: 'DM Mono', monospace;
+  }
+  .upload-card .clear-btn:hover, .upload-card .clear-btn:active {
+    color: var(--red);
+    border-color: var(--red);
+    background: rgba(255,71,87,0.1);
+  }
+  .controls-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; padding: 16px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; }
+  .btn { font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; padding: 10px 18px; background: var(--bg-card); color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: all 0.2s; font-weight: 500; }
+  .btn:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); background: rgba(0,212,180,0.08); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { background: linear-gradient(135deg, var(--teal) 0%, #0099cc 100%); color: #0a0d12; border-color: var(--teal); font-weight: 700; }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, #00e8c6 0%, #00aadd 100%); }
+  .btn.danger:hover:not(:disabled) { border-color: var(--red); color: var(--red); background: rgba(255,71,87,0.08); }
+  .scoring-tabs { display: flex; gap: 2px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 4px; margin-bottom: 16px; }
+  .scoring-tab { flex: 1; padding: 10px 16px; background: transparent; color: var(--text-dim); border: none; border-radius: 4px; cursor: pointer; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; transition: all 0.2s; font-weight: 500; }
+  .scoring-tab:hover { color: var(--text); background: var(--bg-card); }
+  .scoring-tab.active { background: var(--bg-card); color: var(--teal); box-shadow: inset 0 -2px 0 var(--teal); }
+  .sort-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .sort-chip { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1px; padding: 6px 12px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 4px; color: var(--text-dim); cursor: pointer; transition: all 0.2s; text-transform: uppercase; }
+  .sort-chip:hover { border-color: var(--text-dim); color: var(--text); }
+  .sort-chip.active { border-color: var(--amber); color: var(--amber); background: rgba(255,179,71,0.08); }
+  .filter-input { background: var(--bg-panel); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 4px; font-family: 'DM Mono', monospace; font-size: 11px; width: 200px; }
+  .filter-input:focus { outline: none; border-color: var(--teal); }
+  .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 14px; }
+  .player-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; position: relative; transition: all 0.2s; overflow: hidden; }
+  .player-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--border); }
+  .player-card.tier-elite::before { background: var(--elite); }
+  .player-card.tier-prime::before { background: var(--prime); }
+  .player-card:hover { border-color: var(--teal); transform: translateY(-1px); }
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .card-rank { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; color: var(--text-faint); margin-right: 10px; }
+  .player-card.tier-elite .card-rank { color: var(--gold); }
+  .player-card.tier-prime .card-rank { color: var(--teal); }
+  .player-info { flex: 1; }
+  .player-name { font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .player-meta { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-dim); margin-top: 2px; letter-spacing: 1px; }
+  .tier-badge { font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; padding: 4px 8px; border-radius: 3px; background: var(--bg-card); color: var(--text-dim); text-transform: uppercase; }
+  .tier-badge.elite { background: var(--elite); color: #0a0d12; }
+  .tier-badge.prime { background: var(--prime); color: #0a0d12; }
+  .score-display { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .score-number { font-family: 'Bebas Neue', sans-serif; font-size: 42px; line-height: 1; color: var(--teal); }
+  .score-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; }
+  .odds-display { margin-left: auto; text-align: right; }
+  .odds-number { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; color: var(--amber); }
+  .odds-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text-faint); letter-spacing: 1px; text-transform: uppercase; }
+  .factors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .factor { display: flex; flex-direction: column; gap: 3px; }
+  .factor-label { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--text-faint); letter-spacing: 1px; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .factor-value { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text); font-weight: 500; }
+  .factor-bar { height: 4px; background: var(--bg-card); border-radius: 2px; overflow: hidden; }
+  .factor-fill { height: 100%; background: linear-gradient(90deg, var(--teal) 0%, var(--amber) 100%); border-radius: 2px; transition: width 0.4s ease; }
+  .signals-strip { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .signal-pill { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.5px; padding: 3px 8px; border-radius: 12px; background: var(--bg-card); color: var(--text-dim); border: 1px solid var(--border); }
+  .signal-pill.hot { background: rgba(255,179,71,0.15); border-color: var(--amber); color: var(--amber); }
+  .signal-pill.fire { background: rgba(255,71,87,0.15); border-color: var(--red); color: var(--red); }
+  .signal-pill.cold { background: rgba(74,86,104,0.15); border-color: var(--text-faint); color: var(--text-faint); }
+  .signal-pill.good { background: rgba(46,213,115,0.15); border-color: var(--green); color: var(--green); }
+  .matchup-strip { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .matchup-strip .vs { color: var(--text-faint); }
+  .matchup-strip .pitcher { color: var(--text); }
+  .weather-strip { margin-top: 8px; padding: 8px; background: var(--bg-card); border-radius: 4px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .weather-strip .wx-item { display: flex; align-items: center; gap: 4px; }
+  .weather-strip .wx-val { color: var(--text); }
+  .weather-strip .wx-boost { color: var(--green); }
+  .weather-strip .wx-hurt { color: var(--red); }
+  .empty-state { text-align: center; padding: 60px 20px; background: var(--bg-panel); border: 1px dashed var(--border); border-radius: 8px; color: var(--text-dim); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state .title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: var(--text); margin-bottom: 8px; }
+  .empty-state .desc { font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.5px; }
+  .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+  .toast { background: var(--bg-panel); border-left: 3px solid var(--teal); padding: 12px 16px; border-radius: 4px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text); min-width: 240px; animation: slideIn 0.3s ease; }
+  .toast.error { border-left-color: var(--red); }
+  .toast.warn { border-left-color: var(--amber); }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .games-weather { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+  .games-schedule { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+  .game-card {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px;
+  }
+  .game-card-teams {
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700;
+    color: var(--text); margin-bottom: 4px;
+  }
+  .game-card-venue {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--text-faint); letter-spacing: 1px; margin-bottom: 8px;
+  }
+  .game-card-pitchers { display: flex; flex-direction: column; gap: 4px; }
+  .game-card-pitcher {
+    display: flex; justify-content: space-between;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    padding: 4px 0;
+  }
+  .game-card-pitcher .pname { color: var(--text); }
+  .game-card-pitcher .phand {
+    color: var(--amber); font-weight: 500;
+    padding: 1px 6px; border-radius: 2px;
+    background: rgba(255,179,71,0.1);
+    font-size: 9px; letter-spacing: 1px;
+  }
+  .game-card-pitcher .phand.lhp { color: var(--teal); background: rgba(0,212,180,0.1); }
+  .game-card-time {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--text-dim); text-align: right; margin-top: 6px;
+    padding-top: 6px; border-top: 1px solid var(--border);
+  }
+  .game-wx-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px; }
+  .game-wx-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .game-wx-teams { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text); }
+  .game-wx-park { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text-faint); letter-spacing: 1px; }
+  .game-wx-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .wx-cell { text-align: center; padding: 6px 4px; background: var(--bg-card); border-radius: 4px; }
+  .wx-cell-label { font-family: 'DM Mono', monospace; font-size: 8px; color: var(--text-faint); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+  .wx-cell-value { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); font-weight: 500; }
+  .dome-banner { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--purple); letter-spacing: 1px; text-align: center; padding: 8px; background: rgba(155,124,255,0.08); border-radius: 4px; text-transform: uppercase; }
+  .loading-spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--border); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.8s linear infinite; margin-left: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 768px) {
+    h1 { font-size: 30px; }
+    .container { padding: 16px; }
+    .board-grid { grid-template-columns: 1fr; }
+    .status-bar { flex-wrap: wrap; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+    <div>
+      <h1>💣 HR BOARD</h1>
+      <div class="subtitle">PropFinder HR Model // Batted-Ball Events + Pitcher Splits + Weather</div>
+    </div>
+    <div class="status-bar">
+      <div class="status-item"><span class="status-label">BB Events</span><span class="status-value" id="stat-bd">0</span></div>
+      <div class="status-item"><span class="status-label">Batters</span><span class="status-value" id="stat-batters">0</span></div>
+      <div class="status-item"><span class="status-label">Pitchers</span><span class="status-value" id="stat-pitchers">0</span></div>
+      <div class="status-item"><span class="status-label">Savant B/P</span><span class="status-value" id="stat-savant">0/0</span></div>
+      <div class="status-item"><span class="status-label">Rosters</span><span class="status-value" id="stat-rosters">0/0</span></div>
+      <div class="status-item"><span class="status-label">Hands (API)</span><span class="status-value" id="stat-hands">0</span></div>
+      <div class="status-item"><span class="status-label">Ranked</span><span class="status-value" id="stat-ranked">0</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Primary tab navigation -->
+  <div class="main-tabs">
+    <button class="main-tab active" data-tab="data" onclick="switchMainTab('data')">📥 DATA</button>
+    <button class="main-tab" data-tab="board" onclick="switchMainTab('board')">🏆 TOP HITTERS <span class="main-tab-count" id="tab-count-board">0</span></button>
+    <button class="main-tab" data-tab="bygame" onclick="switchMainTab('bygame')">🎯 BY GAME <span class="main-tab-count" id="tab-count-bygame">0</span></button>
+  </div>
+
+  <!-- TAB 1: DATA -->
+  <div class="tab-pane active" id="tab-data">
+    <div class="section">
+      <div class="controls-row">
+        <button class="btn" id="fetch-schedule-btn" onclick="fetchTodaysSchedule()">📅 FETCH TODAY'S GAMES</button>
+        <button class="btn primary" id="build-board-btn" onclick="buildBoard()" disabled>▶ BUILD HR BOARD</button>
+        <button class="btn" id="fetch-weather-btn" onclick="fetchAllWeather()" disabled>🌤 FETCH WEATHER</button>
+        <span id="build-status" style="font-family: 'DM Mono', monospace; font-size:11px; color:var(--text-dim);"></span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title"><span class="accent">01</span> // DATA UPLOAD</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn danger" onclick="clearAllData()">Clear All</button>
+        </div>
+      </div>
+      <div class="upload-grid" id="upload-grid"></div>
+    </div>
+
+    <div class="section" id="schedule-section" style="display:none;">
+      <div class="section-header">
+        <div class="section-title"><span class="accent">02</span> // TODAY'S MATCHUPS</div>
+        <span id="schedule-meta" style="font-family: 'DM Mono', monospace; font-size:11px; color:var(--text-dim);"></span>
+      </div>
+      <div class="games-schedule" id="games-schedule"></div>
+    </div>
+
+    <div class="section" id="weather-section" style="display:none;">
+      <div class="section-header">
+        <div class="section-title"><span class="accent">03</span> // GAME WEATHER</div>
+      </div>
+      <div class="games-weather" id="games-weather"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: TOP HITTERS -->
+  <div class="tab-pane" id="tab-board">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">🏆 // HOME RUN RANKINGS</div>
+      </div>
+
+      <div class="scoring-tabs" id="scoring-tabs">
+        <button class="scoring-tab active" data-method="composite">Weighted Composite</button>
+        <button class="scoring-tab" data-method="zscore">Z-Score Normalized</button>
+        <button class="scoring-tab" data-method="multiplicative">Multiplicative Matchup</button>
+      </div>
+
+      <div class="sort-bar">
+        <input type="text" class="filter-input" id="filter-input" placeholder="Filter by name..." oninput="renderBoard()">
+        <span class="sort-chip active" data-sort="score">Score ▼</span>
+        <span class="sort-chip" data-sort="power">Power</span>
+        <span class="sort-chip" data-sort="matchup">Matchup</span>
+        <span class="sort-chip" data-sort="hrparks">HR Parks</span>
+        <span class="sort-chip" data-sort="streak">Hot</span>
+        <span class="sort-chip" data-sort="odds">Odds</span>
+      </div>
+
+      <div id="board-container">
+        <div class="empty-state">
+          <div class="icon">📊</div>
+          <div class="title">No Rankings Yet</div>
+          <div class="desc">Go to the DATA tab, upload CSVs, then tap BUILD HR BOARD</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: BY GAME -->
+  <div class="tab-pane" id="tab-bygame">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">🎯 // TOP 4 HITTERS PER GAME</div>
+        <span id="bygame-meta" style="font-family: 'DM Mono', monospace; font-size:11px; color:var(--text-dim);"></span>
+      </div>
+      <div id="bygame-container">
+        <div class="empty-state">
+          <div class="icon">⚾</div>
+          <div class="title">No Games Loaded</div>
+          <div class="desc">Fetch today's games and build the board to see top hitters per matchup</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// =========================================================================
+// DATA MODEL
+// =========================================================================
+const UPLOAD_SLOTS = [
+  // --- PropFinder (required) ---
+  { id: 'bd', group: 'PropFinder', category: 'Batting', title: 'Batter Data (BD)', desc: 'Batted-ball events (EV, Bat Speed, Angle, HR Parks)', required: true },
+  { id: 'pvr', group: 'PropFinder', category: 'Pitcher vs RHB', title: 'Pitchers vs RHB', desc: "Today's SPs, 2026 splits vs RHB", required: true },
+  { id: 'pvl', group: 'PropFinder', category: 'Pitcher vs LHB', title: 'Pitchers vs LHB', desc: "Today's SPs, 2026 splits vs LHB", required: true },
+
+  // --- Team Rosters (map players → teams) ---
+  { id: 'hitters', group: 'Rosters', category: 'Hitters', title: 'Hitters (season stats + team)', desc: 'Player, Team, Pos, AVG/OBP/SLG/OPS...', required: true },
+  { id: 'pitchers', group: 'Rosters', category: 'Pitchers', title: 'Pitchers (season stats + team)', desc: 'Player, Team, ERA, WHIP, K, BB...', required: true },
+
+  // --- Savant BATTING (season aggregates) ---
+  { id: 'sv_bat_basic', group: 'Savant Batting', category: 'Player Batting', title: 'Player Batting', desc: 'Barrel%, HardHit%, SwSp%, wOBA, xwOBA' },
+  { id: 'sv_bat_tracking_R', group: 'Savant Batting', category: 'Bat Tracking vs RHP', title: 'Bat Tracking vs RHP', desc: 'Bat Speed, Squared Up, Blasts (vs RHP)' },
+  { id: 'sv_bat_tracking_L', group: 'Savant Batting', category: 'Bat Tracking vs LHP', title: 'Bat Tracking vs LHP', desc: 'Bat Speed, Squared Up, Blasts (vs LHP)' },
+  { id: 'sv_bat_profile_R', group: 'Savant Batting', category: 'BBP vs RHP', title: 'Batted Ball Profile vs RHP', desc: 'FB%, LD%, Pull Air%, Oppo Air% (vs RHP)' },
+  { id: 'sv_bat_profile_L', group: 'Savant Batting', category: 'BBP vs LHP', title: 'Batted Ball Profile vs LHP', desc: 'FB%, LD%, Pull Air%, Oppo Air% (vs LHP)' },
+  { id: 'sv_bat_ev', group: 'Savant Batting', category: 'EV & Barrels', title: 'Exit Velocity & Barrels', desc: 'EV avg, EV50, FBLD, Brls/BBE, Brls/PA' },
+
+  // --- Savant PITCHING (season aggregates, allowed) ---
+  { id: 'sv_pit_basic', group: 'Savant Pitching', category: 'Player Pitching', title: 'Player Pitching', desc: 'Barrel%, HardHit%, SwSp% (allowed)' },
+  { id: 'sv_pit_tracking_L', group: 'Savant Pitching', category: 'Bat Tracking vs LHB', title: 'Bat Tracking vs LHB', desc: 'Allowed Bat Speed, Squared Up, Blasts by LHB' },
+  { id: 'sv_pit_tracking_R', group: 'Savant Pitching', category: 'Bat Tracking vs RHB', title: 'Bat Tracking vs RHB', desc: 'Allowed Bat Speed, Squared Up, Blasts by RHB' },
+  { id: 'sv_pit_profile_L', group: 'Savant Pitching', category: 'BBP vs LHB', title: 'Batted Ball Profile vs LHB', desc: 'Allowed FB%, LD%, Pull Air% to LHB' },
+  { id: 'sv_pit_profile_R', group: 'Savant Pitching', category: 'BBP vs RHB', title: 'Batted Ball Profile vs RHB', desc: 'Allowed FB%, LD%, Pull Air% to RHB' },
+  { id: 'sv_pit_ev', group: 'Savant Pitching', category: 'EV & Barrels', title: 'Exit Velocity & Barrels (allowed)', desc: 'EV Avg/50/FBLD, Brls/BBE, Brls/PA allowed' },
+
+  // --- Optional ---
+  { id: 'propfinder_odds', group: 'Odds (optional)', category: 'HR Odds', title: 'HR Odds CSV', desc: 'PropFinder HR prop odds (FanDuel)' },
+];
+
+const state = {
+  csvData: {},
+  weather: {},
+  batters: [],
+  pitchers: {},
+  games: [],
+  schedule: [],
+  teamToGame: {},
+  rankings: [],
+  savantBatters: {},
+  savantPitchers: {},
+  hitterTeams: {},    // "aaron judge" → { team: 'NYY', pos: 'OF', ... }
+  pitcherTeams: {},   // "yusei kikuchi" → { team: 'LAA', throws: null, ... }
+  playerHandedness: {}, // "aaron judge" → { batSide: 'R', throws: 'R' } — from MLB Stats API
+  scoringMethod: 'composite',
+  sortBy: 'score',
+  filter: '',
+};
+
+const PARK_META = {
+  'Chase Field': { lat: 33.4453, lng: -112.0667, hrFactor: 1.01, dome: 'retractable' },
+  'Truist Park': { lat: 33.8908, lng: -84.4678, hrFactor: 1.03, dome: 'open' },
+  'Camden Yards': { lat: 39.2838, lng: -76.6217, hrFactor: 0.98, dome: 'open' },
+  'Oriole Park at Camden Yards': { lat: 39.2838, lng: -76.6217, hrFactor: 0.98, dome: 'open' },
+  'Fenway Park': { lat: 42.3467, lng: -71.0972, hrFactor: 0.97, dome: 'open' },
+  'Wrigley Field': { lat: 41.9484, lng: -87.6553, hrFactor: 1.02, dome: 'open' },
+  'Rate Field': { lat: 41.8300, lng: -87.6339, hrFactor: 1.08, dome: 'open' },
+  'Guaranteed Rate Field': { lat: 41.8300, lng: -87.6339, hrFactor: 1.08, dome: 'open' },
+  'Great American Ball Park': { lat: 39.0975, lng: -84.5069, hrFactor: 1.15, dome: 'open' },
+  'Progressive Field': { lat: 41.4962, lng: -81.6852, hrFactor: 0.97, dome: 'open' },
+  'Coors Field': { lat: 39.7559, lng: -104.9942, hrFactor: 1.12, dome: 'open' },
+  'Comerica Park': { lat: 42.3390, lng: -83.0485, hrFactor: 0.93, dome: 'open' },
+  'Daikin Park': { lat: 29.7573, lng: -95.3555, hrFactor: 1.04, dome: 'retractable' },
+  'Minute Maid Park': { lat: 29.7573, lng: -95.3555, hrFactor: 1.04, dome: 'retractable' },
+  'Kauffman Stadium': { lat: 39.0514, lng: -94.4803, hrFactor: 0.95, dome: 'open' },
+  'Angel Stadium': { lat: 33.8003, lng: -117.8827, hrFactor: 1.00, dome: 'open' },
+  'Dodger Stadium': { lat: 34.0739, lng: -118.2400, hrFactor: 1.04, dome: 'open' },
+  'loanDepot park': { lat: 25.7781, lng: -80.2197, hrFactor: 0.88, dome: 'retractable' },
+  'LoanDepot Park': { lat: 25.7781, lng: -80.2197, hrFactor: 0.88, dome: 'retractable' },
+  'American Family Field': { lat: 43.0280, lng: -87.9712, hrFactor: 1.05, dome: 'retractable' },
+  'Target Field': { lat: 44.9817, lng: -93.2776, hrFactor: 1.00, dome: 'open' },
+  'Citi Field': { lat: 40.7571, lng: -73.8458, hrFactor: 0.95, dome: 'open' },
+  'Yankee Stadium': { lat: 40.8296, lng: -73.9262, hrFactor: 1.08, dome: 'open' },
+  'Sutter Health Park': { lat: 38.5804, lng: -121.5132, hrFactor: 1.03, dome: 'open' },
+  'Citizens Bank Park': { lat: 39.9061, lng: -75.1665, hrFactor: 1.10, dome: 'open' },
+  'PNC Park': { lat: 40.4469, lng: -80.0057, hrFactor: 0.92, dome: 'open' },
+  'Petco Park': { lat: 32.7073, lng: -117.1566, hrFactor: 0.93, dome: 'open' },
+  'T-Mobile Park': { lat: 47.5914, lng: -122.3325, hrFactor: 0.93, dome: 'retractable' },
+  'Oracle Park': { lat: 37.7786, lng: -122.3893, hrFactor: 0.85, dome: 'open' },
+  'Busch Stadium': { lat: 38.6226, lng: -90.1928, hrFactor: 0.96, dome: 'open' },
+  'George M. Steinbrenner Field': { lat: 27.9797, lng: -82.5069, hrFactor: 1.05, dome: 'open' },
+  'Steinbrenner Field': { lat: 27.9797, lng: -82.5069, hrFactor: 1.05, dome: 'open' },
+  'Globe Life Field': { lat: 32.7473, lng: -97.0817, hrFactor: 0.99, dome: 'retractable' },
+  'Rogers Centre': { lat: 43.6414, lng: -79.3894, hrFactor: 1.03, dome: 'retractable' },
+  'Nationals Park': { lat: 38.8730, lng: -77.0074, hrFactor: 1.00, dome: 'open' },
+};
+
+// HR-friendly qualifying thresholds
+const HR_THRESHOLDS = {
+  EV_MIN: 90,
+  BAT_SPEED_MIN: 70,
+  LA_MIN: 20,
+  LA_MAX: 32,
+  DIST_MIN: 320,
+  HR_PARKS_THRESHOLD: 10,
+};
+
+// MLB Stats API: team.id → abbreviation (normalized to match BD.csv ballpark teams)
+const MLB_TEAM_ID_TO_ABBR = {
+  108: 'LAA', 109: 'ARI', 110: 'BAL', 111: 'BOS', 112: 'CHC', 113: 'CIN', 114: 'CLE',
+  115: 'COL', 116: 'DET', 117: 'HOU', 118: 'KC',  119: 'LAD', 120: 'WSH', 121: 'NYM',
+  133: 'OAK', 134: 'PIT', 135: 'SD',  136: 'SEA', 137: 'SF',  138: 'STL', 139: 'TB',
+  140: 'TEX', 141: 'TOR', 142: 'MIN', 143: 'PHI', 144: 'ATL', 145: 'CWS', 146: 'MIA',
+  147: 'NYY', 158: 'MIL',
+};
+
+// Team abbreviation → full city+name (for display)
+const TEAM_FULL_NAMES = {
+  'LAA': 'LA Angels', 'ARI': 'Arizona', 'BAL': 'Baltimore', 'BOS': 'Boston', 'CHC': 'Cubs',
+  'CIN': 'Cincinnati', 'CLE': 'Cleveland', 'COL': 'Colorado', 'DET': 'Detroit', 'HOU': 'Houston',
+  'KC': 'Kansas City', 'LAD': 'LA Dodgers', 'WSH': 'Washington', 'NYM': 'Mets', 'OAK': 'Athletics',
+  'PIT': 'Pittsburgh', 'SD': 'San Diego', 'SEA': 'Seattle', 'SF': 'SF Giants', 'STL': 'St. Louis',
+  'TB': 'Tampa Bay', 'TEX': 'Texas', 'TOR': 'Toronto', 'MIN': 'Minnesota', 'PHI': 'Philadelphia',
+  'ATL': 'Atlanta', 'CWS': 'White Sox', 'MIA': 'Miami', 'NYY': 'Yankees', 'MIL': 'Milwaukee',
+};
+
+// Ballpark name → home team abbreviation (for inferring a batter's team from their recent ballparks)
+const PARK_TO_HOME_TEAM = {
+  'Chase Field': 'ARI', 'Truist Park': 'ATL', 'Camden Yards': 'BAL',
+  'Fenway Park': 'BOS', 'Wrigley Field': 'CHC', 'Rate Field': 'CWS',
+  'Great American Ball Park': 'CIN', 'Progressive Field': 'CLE',
+  'Coors Field': 'COL', 'Comerica Park': 'DET', 'Daikin Park': 'HOU',
+  'Kauffman Stadium': 'KC', 'Angel Stadium': 'LAA', 'Dodger Stadium': 'LAD',
+  'loanDepot park': 'MIA', 'American Family Field': 'MIL', 'Target Field': 'MIN',
+  'Citi Field': 'NYM', 'Yankee Stadium': 'NYY', 'Sutter Health Park': 'OAK',
+  'Citizens Bank Park': 'PHI', 'PNC Park': 'PIT', 'Petco Park': 'SD',
+  'T-Mobile Park': 'SEA', 'Oracle Park': 'SF', 'Busch Stadium': 'STL',
+  'George M. Steinbrenner Field': 'TB', 'Globe Life Field': 'TEX',
+  'Rogers Centre': 'TOR', 'Nationals Park': 'WSH',
+};
+
+// Ballpark name (from MLB API venue.name) → normalized key for PARK_META
+const VENUE_TO_PARK_KEY = {
+  'Chase Field': 'Chase Field', 'Truist Park': 'Truist Park',
+  'Oriole Park at Camden Yards': 'Camden Yards', 'Camden Yards': 'Camden Yards',
+  'Fenway Park': 'Fenway Park', 'Wrigley Field': 'Wrigley Field',
+  'Guaranteed Rate Field': 'Rate Field', 'Rate Field': 'Rate Field',
+  'Great American Ball Park': 'Great American Ball Park',
+  'Progressive Field': 'Progressive Field', 'Coors Field': 'Coors Field',
+  'Comerica Park': 'Comerica Park', 'Daikin Park': 'Daikin Park', 'Minute Maid Park': 'Daikin Park',
+  'Kauffman Stadium': 'Kauffman Stadium', 'Angel Stadium': 'Angel Stadium',
+  'Dodger Stadium': 'Dodger Stadium', 'loanDepot park': 'loanDepot park', 'LoanDepot Park': 'loanDepot park',
+  'American Family Field': 'American Family Field', 'Target Field': 'Target Field',
+  'Citi Field': 'Citi Field', 'Yankee Stadium': 'Yankee Stadium',
+  'Sutter Health Park': 'Sutter Health Park',
+  'Citizens Bank Park': 'Citizens Bank Park', 'PNC Park': 'PNC Park',
+  'Petco Park': 'Petco Park', 'T-Mobile Park': 'T-Mobile Park',
+  'Oracle Park': 'Oracle Park', 'Busch Stadium': 'Busch Stadium',
+  'George M. Steinbrenner Field': 'George M. Steinbrenner Field',
+  'Steinbrenner Field': 'George M. Steinbrenner Field',
+  'Globe Life Field': 'Globe Life Field', 'Rogers Centre': 'Rogers Centre',
+  'Nationals Park': 'Nationals Park',
+};
+
+// =========================================================================
+// INIT
+// =========================================================================
+function init() {
+  renderUploadGrid();
+  updateStatusBar();
+
+  try {
+    const saved = localStorage.getItem('hr_board_v2_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.csvData) state.csvData = parsed.csvData;
+      if (parsed.weather) state.weather = parsed.weather;
+      renderUploadGrid();
+      processAllCSVs();
+      updateStatusBar();
+      checkReadyState();
+    }
+  } catch (e) { /* ignore */ }
+
+  document.querySelectorAll('.scoring-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.scoring-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.scoringMethod = tab.dataset.method;
+      if (state.rankings.length) renderBoard();
+    });
+  });
+
+  document.querySelectorAll('.sort-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.sort-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      state.sortBy = chip.dataset.sort;
+      if (state.rankings.length) renderBoard();
+    });
+  });
+
+  document.getElementById('filter-input').addEventListener('input', (e) => {
+    state.filter = e.target.value.toLowerCase();
+    if (state.rankings.length) renderBoard();
+  });
+}
+
+function renderUploadGrid() {
+  const grid = document.getElementById('upload-grid');
+  grid.innerHTML = '';
+
+  // Group slots by their `group` property
+  const groups = {};
+  UPLOAD_SLOTS.forEach(slot => {
+    const g = slot.group || 'Other';
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(slot);
+  });
+
+  Object.entries(groups).forEach(([groupName, slots]) => {
+    const loadedCount = slots.filter(s => state.csvData[s.id]).length;
+    const groupHeader = document.createElement('div');
+    groupHeader.className = 'upload-group-header';
+    groupHeader.innerHTML = `
+      <div class="upload-group-title">${groupName}</div>
+      <div class="upload-group-meta">${loadedCount}/${slots.length} loaded</div>
+    `;
+    grid.appendChild(groupHeader);
+
+    const groupGrid = document.createElement('div');
+    groupGrid.className = 'upload-sub-grid';
+    slots.forEach(slot => {
+      const card = document.createElement('label');
+      card.className = 'upload-card' + (state.csvData[slot.id] ? ' loaded' : '');
+      card.setAttribute('for', `file-${slot.id}`);
+      const rowCount = state.csvData[slot.id] ? state.csvData[slot.id].length : 0;
+      const hasData = !!state.csvData[slot.id];
+      card.innerHTML = `
+        ${hasData ? `<span class="clear-btn" role="button" data-slot="${slot.id}">✕</span>` : ''}
+        <div class="upload-category">${slot.category}${slot.required ? ' · REQUIRED' : ''}</div>
+        <div class="upload-title">${slot.title}</div>
+        <div class="upload-status">${hasData ? `✓ ${rowCount} rows loaded` : slot.desc}</div>
+        <input type="file" id="file-${slot.id}" accept=".csv,text/csv,application/vnd.ms-excel,text/plain" onchange="handleFile(event, '${slot.id}')">
+      `;
+      // Wire up clear button separately (so it doesn't block the label's file-picker click)
+      const clearBtn = card.querySelector('.clear-btn');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          clearSlot(slot.id);
+        });
+      }
+      card.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('dragging'); });
+      card.addEventListener('dragleave', () => card.classList.remove('dragging'));
+      card.addEventListener('drop', e => {
+        e.preventDefault();
+        card.classList.remove('dragging');
+        const file = e.dataTransfer.files[0];
+        if (file) parseCSVFile(file, slot.id);
+      });
+      groupGrid.appendChild(card);
+    });
+    grid.appendChild(groupGrid);
+  });
+}
+
+// =========================================================================
+// CSV HANDLING
+// =========================================================================
+function handleFile(event, slotId) {
+  const file = event.target.files[0];
+  if (file) parseCSVFile(file, slotId);
+}
+
+function parseCSVFile(file, slotId) {
+  // PvR/PvL need special handling — row 1 is a title row
+  if (slotId === 'pvr' || slotId === 'pvl') {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      let text = e.target.result;
+      const lines = text.split(/\r?\n/);
+      if (lines[0] && /SPLIT/i.test(lines[0]) && !/PITCHER/i.test(lines[0])) {
+        text = lines.slice(1).join('\n');
+      }
+      Papa.parse(text, {
+        header: true, skipEmptyLines: true, dynamicTyping: false,
+        transformHeader: h => h.replace(/^\uFEFF/, '').replace(/^"|"$/g, '').trim(),
+        complete: (results) => finishParse(results, slotId, file.name),
+      });
+    };
+    reader.readAsText(file);
+    return;
+  }
+
+  Papa.parse(file, {
+    header: true, skipEmptyLines: true, dynamicTyping: true,
+    transformHeader: h => h.replace(/^\uFEFF/, '').replace(/^"|"$/g, '').trim(),
+    complete: (results) => finishParse(results, slotId, file.name),
+  });
+}
+
+function finishParse(results, slotId, filename) {
+  if (results.errors.length > 0) {
+    const critical = results.errors.filter(e => e.type === 'Delimiter');
+    if (critical.length > 0) {
+      toast(`CSV parse error: ${results.errors[0].message}`, 'error');
+      return;
+    }
+  }
+  state.csvData[slotId] = results.data;
+  persistState();
+  processAllCSVs();
+  renderUploadGrid();
+  updateStatusBar();
+  checkReadyState();
+  toast(`Loaded ${results.data.length} rows from ${filename}`);
+}
+
+function clearSlot(slotId) {
+  delete state.csvData[slotId];
+  persistState();
+  processAllCSVs();
+  renderUploadGrid();
+  updateStatusBar();
+  checkReadyState();
+}
+
+function clearAllData() {
+  if (!confirm('Clear all uploaded data?')) return;
+  state.csvData = {};
+  state.weather = {};
+  state.batters = [];
+  state.pitchers = {};
+  state.savantBatters = {};
+  state.savantPitchers = {};
+  state.hitterTeams = {};
+  state.pitcherTeams = {};
+  state.playerHandedness = {};
+  state.schedule = [];
+  state.teamToGame = {};
+  state.games = [];
+  state.rankings = [];
+  localStorage.removeItem('hr_board_v2_state');
+  renderUploadGrid();
+  updateStatusBar();
+  checkReadyState();
+  document.getElementById('weather-section').style.display = 'none';
+  document.getElementById('board-container').innerHTML = `
+    <div class="empty-state">
+      <div class="icon">📊</div>
+      <div class="title">Upload Your PropFinder CSVs</div>
+      <div class="desc">BD · PvR · PvL</div>
+    </div>`;
+}
+
+function persistState() {
+  try {
+    localStorage.setItem('hr_board_v2_state', JSON.stringify({
+      csvData: state.csvData,
+      weather: state.weather,
+    }));
+  } catch (e) { /* quota */ }
+}
+
+function updateStatusBar() {
+  document.getElementById('stat-bd').textContent = state.csvData.bd ? state.csvData.bd.length : 0;
+  document.getElementById('stat-batters').textContent = state.batters.length;
+  document.getElementById('stat-pitchers').textContent = Object.keys(state.pitchers).length;
+  document.getElementById('stat-savant').textContent = `${Object.keys(state.savantBatters || {}).length}/${Object.keys(state.savantPitchers || {}).length}`;
+  document.getElementById('stat-rosters').textContent = `${Object.keys(state.hitterTeams || {}).length}/${Object.keys(state.pitcherTeams || {}).length}`;
+  document.getElementById('stat-hands').textContent = Object.keys(state.playerHandedness || {}).length;
+  document.getElementById('stat-ranked').textContent = state.rankings.length;
+
+  // Primary tab count badges
+  const boardBadge = document.getElementById('tab-count-board');
+  const bygameBadge = document.getElementById('tab-count-bygame');
+  if (boardBadge) boardBadge.textContent = state.rankings.length;
+  if (bygameBadge) {
+    const gamesWithRanks = state.schedule.filter(g => g.home && g.away).length;
+    bygameBadge.textContent = gamesWithRanks;
+  }
+}
+
+function checkReadyState() {
+  const hasBD = !!state.csvData.bd;
+  const hasPitchers = !!(state.csvData.pvr || state.csvData.pvl);
+  document.getElementById('build-board-btn').disabled = !(hasBD && hasPitchers);
+  document.getElementById('fetch-weather-btn').disabled = !state.games.length;
+}
+
+function processAllCSVs() {
+  aggregateBatters();
+  aggregatePitchers();
+  aggregateSavantBatters();
+  aggregateSavantPitchers();
+  aggregateRosters();
+  inferGames();
+  updateStatusBar();
+  checkReadyState();
+}
+
+function parsePct(val) {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number') return val;
+  const s = String(val).replace(/[%\s]/g, '');
+  const n = parseFloat(s);
+  return isNaN(n) ? null : n;
+}
+
+function parseNum(val) {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number') return val;
+  const n = parseFloat(String(val).replace(/,/g, ''));
+  return isNaN(n) ? null : n;
+}
+
+function mean(arr) { return arr.reduce((a,b) => a+b, 0) / arr.length; }
+function mode(arr) {
+  const c = {};
+  arr.forEach(v => { c[v] = (c[v] || 0) + 1; });
+  return Object.entries(c).sort((a,b) => b[1]-a[1])[0]?.[0];
+}
+
+// =========================================================================
+// BATTER AGGREGATION
+// =========================================================================
+function aggregateBatters() {
+  state.batters = [];
+  const rows = state.csvData.bd || [];
+  if (!rows.length) return;
+
+  const grouped = {};
+  rows.forEach(r => {
+    const batter = (r['Batter'] || '').toString().trim();
+    if (!batter) return;
+    if (!grouped[batter]) grouped[batter] = [];
+    grouped[batter].push(r);
+  });
+
+  const allDates = rows.map(r => r['Date']).filter(Boolean).sort();
+  const mostRecent = allDates[allDates.length - 1] || '';
+  const mostRecentTime = new Date(mostRecent).getTime();
+
+  Object.entries(grouped).forEach(([name, events]) => {
+    // batSide from BD.csv, with MLB API handedness as fallback (for batters who have no BD events or blank Bat field)
+    let batSide = events.find(e => e['Bat'])?.['Bat'] || '';
+    if (!batSide && state.playerHandedness) {
+      const hand = state.playerHandedness[name.toLowerCase()];
+      if (hand?.batSide) batSide = hand.batSide;
+    }
+    const ballparks = events.map(e => e['Ballpark']).filter(Boolean);
+
+    // Most recent ballpark — where they're playing today
+    const sortedEvents = [...events].sort((a,b) => new Date(b['Date']) - new Date(a['Date']));
+    const mostRecentPark = sortedEvents[0]?.['Ballpark'] || mode(ballparks);
+
+    const evs = events.map(e => parseNum(e['EV'])).filter(v => v !== null);
+    const batSpeeds = events.map(e => parseNum(e['Bat Speed'])).filter(v => v !== null);
+    const angles = events.map(e => parseNum(e['Angle'])).filter(v => v !== null);
+    const dists = events.map(e => parseNum(e['Dist'])).filter(v => v !== null);
+    const hrParks = events.map(e => parseNum(e['HR Parks'])).filter(v => v !== null);
+
+    const qualifyingEV = evs.filter(v => v >= HR_THRESHOLDS.EV_MIN).length;
+    const qualifyingBatSpeed = batSpeeds.filter(v => v >= HR_THRESHOLDS.BAT_SPEED_MIN).length;
+    const qualifyingLA = angles.filter(v => v >= HR_THRESHOLDS.LA_MIN && v <= HR_THRESHOLDS.LA_MAX).length;
+    const qualifyingDist = dists.filter(v => v >= HR_THRESHOLDS.DIST_MIN).length;
+    const barrels = events.filter(e => (e['Barrel'] || '').toString().toUpperCase() === 'Y').length;
+    const flyLineDrives = events.filter(e => {
+      const t = (e['Trajectory'] || '').toString().toLowerCase();
+      return t.includes('fly') || t.includes('line_drive') || t === 'fly_ball' || t === 'line drive';
+    }).length;
+    const hrs = events.filter(e => {
+      const r = (e['Result'] || '').toString().toLowerCase();
+      return r === 'home_run' || r === 'home run';
+    }).length;
+    const eliteHRParks = hrParks.filter(v => v >= HR_THRESHOLDS.HR_PARKS_THRESHOLD).length;
+    const allParkBalls = hrParks.filter(v => v >= 28).length;
+
+    // L5 GAMES recency — group events by date, take the 5 most recent distinct game-days
+    const distinctDates = [...new Set(events.map(e => e['Date']).filter(Boolean))].sort().reverse();
+    const l5GameDates = new Set(distinctDates.slice(0, 5));
+    const l5Events = events.filter(e => l5GameDates.has(e['Date']));
+    const l5HRParks = l5Events.map(e => parseNum(e['HR Parks'])).filter(v => v !== null);
+    const l5EVs = l5Events.map(e => parseNum(e['EV'])).filter(v => v !== null);
+    const l5BatSpeeds = l5Events.map(e => parseNum(e['Bat Speed'])).filter(v => v !== null);
+    const l5Barrels = l5Events.filter(e => (e['Barrel'] || '').toString().toUpperCase() === 'Y').length;
+    const l5HRs = l5Events.filter(e => {
+      const r = (e['Result'] || '').toString().toLowerCase();
+      return r === 'home_run' || r === 'home run';
+    }).length;
+    const l5AvgHRParks = l5HRParks.length ? mean(l5HRParks) : null;
+    const l5MaxHRParks = l5HRParks.length ? Math.max(...l5HRParks) : null;
+    const l5AvgEV = l5EVs.length ? mean(l5EVs) : null;
+    const l5AvgBatSpeed = l5BatSpeeds.length ? mean(l5BatSpeeds) : null;
+    const l5BarrelRate = l5Events.length ? (l5Barrels / l5Events.length) * 100 : 0;
+
+    // Pitch-type affinity
+    const pitchTypeEVs = {};
+    events.forEach(e => {
+      const pt = e['Pitch Type'];
+      if (!pt) return;
+      if (!pitchTypeEVs[pt]) pitchTypeEVs[pt] = [];
+      const ev = parseNum(e['EV']);
+      if (ev !== null) pitchTypeEVs[pt].push(ev);
+    });
+    const bestPT = Object.entries(pitchTypeEVs)
+      .filter(([_, arr]) => arr.length >= 2)
+      .map(([pt, arr]) => ({ pt, avgEV: mean(arr), n: arr.length }))
+      .sort((a, b) => b.avgEV - a.avgEV)[0];
+
+    // Most recent pitcher faced
+    const mostRecentPitcher = sortedEvents[0]?.['Pitcher'] || '';
+    const mostRecentPitchHand = sortedEvents[0]?.['Pitch Hand'] || '';
+
+    state.batters.push({
+      name,
+      batSide,
+      ballpark: mostRecentPark,
+      mostRecentPitcher,
+      mostRecentPitchHand,
+      events: events.length,
+      avgEV: evs.length ? mean(evs) : null,
+      maxEV: evs.length ? Math.max(...evs) : null,
+      avgBatSpeed: batSpeeds.length ? mean(batSpeeds) : null,
+      avgAngle: angles.length ? mean(angles) : null,
+      avgDist: dists.length ? mean(dists) : null,
+      maxDist: dists.length ? Math.max(...dists) : null,
+      avgHRParks: hrParks.length ? mean(hrParks) : null,
+      maxHRParks: hrParks.length ? Math.max(...hrParks) : null,
+      qualifyingEV, qualifyingBatSpeed, qualifyingLA, qualifyingDist,
+      barrels, flyLineDrives, hrs, eliteHRParks, allParkBalls,
+      barrelRate: events.length ? (barrels / events.length) * 100 : 0,
+      qualifyingEVRate: events.length ? (qualifyingEV / events.length) * 100 : 0,
+      flyLineRate: events.length ? (flyLineDrives / events.length) * 100 : 0,
+      qualifyingLARate: events.length ? (qualifyingLA / events.length) * 100 : 0,
+      // L5 games — primary recency window
+      l5Games: l5GameDates.size,
+      l5Events: l5Events.length,
+      l5AvgHRParks, l5MaxHRParks, l5AvgEV, l5AvgBatSpeed,
+      l5BarrelRate, l5HRs, l5Barrels,
+      bestPitchType: bestPT?.pt || null,
+      bestPitchTypeEV: bestPT?.avgEV || null,
+    });
+  });
+
+  state.batters.sort((a, b) => (b.avgHRParks || 0) - (a.avgHRParks || 0));
+}
+
+// =========================================================================
+// PITCHER AGGREGATION
+// =========================================================================
+function aggregatePitchers() {
+  state.pitchers = {};
+  ['pvr', 'pvl'].forEach(slotId => {
+    const rows = state.csvData[slotId] || [];
+    const facingSide = slotId === 'pvr' ? 'R' : 'L';
+    rows.forEach(r => {
+      const nameRaw = (r['PITCHER'] || '').toString().trim();
+      if (!nameRaw) return;
+      const key = makePitcherKey(nameRaw);
+      if (!state.pitchers[key]) {
+        state.pitchers[key] = { name: nameRaw, rawName: nameRaw };
+      }
+      const split = {
+        time: r['TIME'],
+        vs: r['VS'],
+        ip: parseNum(r['IP']),
+        bf: parseNum(r['BF']),
+        era: parseNum(r['ERA']),
+        avg: parseNum(r['AVG']),
+        woba: parseNum(r['WOBA']),
+        whip: parseNum(r['WHIP']),
+        iso: parseNum(r['ISO']),
+        slg: parseNum(r['SLG']),
+        hr: parseNum(r['HR']),
+        hr9: parseNum(r['HR/9']),
+        tb: parseNum(r['TB']),
+        kPct: parsePct(r['K%']),
+        bb: parseNum(r['BB']),
+        battedBalls: parseNum(r['BATTED BALLS']),
+        hardHitPct: parsePct(r['HARD HIT%']),
+        barrels: parseNum(r['BARRELS']),
+        barrelPct: parsePct(r['BARREL%']),
+      };
+      state.pitchers[key][`vs${facingSide}`] = split;
+      state.pitchers[key].time = r['TIME'];
+      state.pitchers[key].vs = r['VS'];
+    });
+  });
+}
+
+// "K. Bradish" → "bradish_k"
+function makePitcherKey(name) {
+  const cleaned = String(name).toLowerCase().replace(/\./g, '').trim();
+  const parts = cleaned.split(/\s+/);
+  if (parts.length >= 2) {
+    const firstInit = parts[0].charAt(0);
+    const last = parts[parts.length - 1];
+    return `${last}_${firstInit}`;
+  }
+  return cleaned;
+}
+
+// "Kyle Bradish" → "bradish_k" (to match pitcher CSV format)
+function makeBatterToPitcherKey(name) {
+  const cleaned = String(name).toLowerCase().trim();
+  const parts = cleaned.split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[parts.length - 1]}_${parts[0].charAt(0)}`;
+  }
+  return cleaned;
+}
+
+// =========================================================================
+// SAVANT CSV AGGREGATION
+// Savant exports use `last_name, first_name` as player column.
+// We normalize to "First Last" lowercase to match BD.csv batter names.
+// =========================================================================
+
+// Find a column in a Savant row matching any of `patterns`.
+// Patterns compared after stripping underscores/spaces/percent signs.
+function findSavantCol(row, patterns) {
+  if (!row) return null;
+  const keys = Object.keys(row);
+  const normalize = s => s.toLowerCase().replace(/[_\s%\/\(\)\-\.]/g, '');
+  for (const p of patterns) {
+    const pN = normalize(p);
+    const k = keys.find(k => normalize(k).includes(pN));
+    if (k) return k;
+  }
+  return null;
+}
+
+// Savant player column is `"last_name, first_name"` → convert to "first last" lowercase.
+function savantNameKey(row) {
+  if (!row) return null;
+  const keys = Object.keys(row);
+  // Try common header variants Savant uses
+  let nameKey = keys.find(k => /^\s*last.*first|^\s*"?last_name, ?first_name"?/i.test(k));
+  if (!nameKey) nameKey = keys.find(k => /player.*name|^\s*name\s*$/i.test(k));
+  if (!nameKey) {
+    // Try separate columns
+    const lastK = keys.find(k => /^last.?name$|^last$/i.test(k));
+    const firstK = keys.find(k => /^first.?name$|^first$/i.test(k));
+    if (lastK && firstK) {
+      return `${row[firstK]} ${row[lastK]}`.toLowerCase().trim();
+    }
+    return null;
+  }
+  let raw = String(row[nameKey] || '').trim();
+  if (raw.includes(',')) {
+    const parts = raw.split(',').map(s => s.trim());
+    if (parts.length === 2) raw = `${parts[1]} ${parts[0]}`;
+  }
+  return raw.toLowerCase().trim();
+}
+
+// Pull a numeric value from a Savant row using flexible column search.
+function sv(row, patterns) {
+  if (!row) return null;
+  const k = findSavantCol(row, patterns);
+  if (!k) return null;
+  return parsePct(row[k]);  // parsePct handles both "%"-strings and plain numbers
+}
+
+function aggregateSavantBatters() {
+  state.savantBatters = {};
+  const merge = (slotId, extractor) => {
+    const rows = state.csvData[slotId] || [];
+    rows.forEach(r => {
+      const key = savantNameKey(r);
+      if (!key) return;
+      if (!state.savantBatters[key]) state.savantBatters[key] = { name: key };
+      Object.assign(state.savantBatters[key], extractor(r));
+    });
+  };
+
+  // Player Batting — season overall
+  // Columns: last_name/first_name, player_id, year, pa, k_percent, bb_percent, woba, xwoba,
+  //          sweet_spot_percent, barrel_batted_rate, hard_hit_percent, avg_best_speed, avg_hyper_speed, whiff_percent, swing_percent
+  merge('sv_bat_basic', r => ({
+    sv_pa: sv(r, ['pa']),
+    sv_kPct: sv(r, ['k_percent']),
+    sv_bbPct: sv(r, ['bb_percent']),
+    sv_wOBA: sv(r, ['woba']),
+    sv_xwOBA: sv(r, ['xwoba']),
+    sv_sweetSpotPct: sv(r, ['sweet_spot_percent']),
+    sv_barrelPct: sv(r, ['barrel_batted_rate']),
+    sv_hardHitPct: sv(r, ['hard_hit_percent']),
+    sv_bestSpeed: sv(r, ['avg_best_speed']),      // EV50 proxy
+    sv_hyperSpeed: sv(r, ['avg_hyper_speed']),    // Adjusted EV proxy
+    sv_whiffPct: sv(r, ['whiff_percent']),
+  }));
+
+  // Bat Tracking — NOW SPLIT BY SIDE (vs RHP / vs LHP)
+  // Columns: id, name, swings_competitive, percent_swings_competitive, contact, avg_bat_speed,
+  //          hard_swing_rate, squared_up_per_bat_contact, squared_up_per_swing,
+  //          blast_per_bat_contact, blast_per_swing, swing_length, swords, batter_run_value,
+  //          whiffs, whiff_per_swing, batted_ball_events, batted_ball_event_per_swing
+  ['R', 'L'].forEach(pitcherSide => {
+    const slot = pitcherSide === 'R' ? 'sv_bat_tracking_R' : 'sv_bat_tracking_L';
+    merge(slot, r => ({
+      [`sv_batSpeed_vs${pitcherSide}`]: sv(r, ['avg_bat_speed']),
+      [`sv_hardSwing_vs${pitcherSide}`]: sv(r, ['hard_swing_rate']),
+      [`sv_squaredUpContact_vs${pitcherSide}`]: sv(r, ['squared_up_per_bat_contact']),
+      [`sv_squaredUpSwing_vs${pitcherSide}`]: sv(r, ['squared_up_per_swing']),
+      [`sv_blastContact_vs${pitcherSide}`]: sv(r, ['blast_per_bat_contact']),
+      [`sv_blastSwing_vs${pitcherSide}`]: sv(r, ['blast_per_swing']),
+      [`sv_swingLength_vs${pitcherSide}`]: sv(r, ['swing_length']),
+      [`sv_runValue_vs${pitcherSide}`]: sv(r, ['batter_run_value']),
+      [`sv_bbePerSwing_vs${pitcherSide}`]: sv(r, ['batted_ball_event_per_swing']),
+    }));
+  });
+
+  // Batted Ball Profile — SPLIT BY SIDE
+  // Columns: id, name, bbe, gb_rate, air_rate, fb_rate, ld_rate, pu_rate, pull_rate, straight_rate, oppo_rate,
+  //          pull_gb_rate, straight_gb_rate, oppo_gb_rate, pull_air_rate, straight_air_rate, oppo_air_rate
+  ['R', 'L'].forEach(pitcherSide => {
+    const slot = pitcherSide === 'R' ? 'sv_bat_profile_R' : 'sv_bat_profile_L';
+    merge(slot, r => ({
+      [`sv_bbe_vs${pitcherSide}`]: sv(r, ['bbe']),
+      [`sv_gbRate_vs${pitcherSide}`]: sv(r, ['gb_rate']),
+      [`sv_airRate_vs${pitcherSide}`]: sv(r, ['air_rate']),
+      [`sv_fbRate_vs${pitcherSide}`]: sv(r, ['fb_rate']),
+      [`sv_ldRate_vs${pitcherSide}`]: sv(r, ['ld_rate']),
+      [`sv_pullAirRate_vs${pitcherSide}`]: sv(r, ['pull_air_rate']),
+      [`sv_straightAirRate_vs${pitcherSide}`]: sv(r, ['straight_air_rate']),
+      [`sv_oppoAirRate_vs${pitcherSide}`]: sv(r, ['oppo_air_rate']),
+    }));
+  });
+
+  // Exit Velocity & Barrels — overall (not split)
+  // Columns: last_name/first_name, player_id, attempts, avg_hit_angle, anglesweetspotpercent,
+  //          max_hit_speed, avg_hit_speed, ev50, fbld, gb, max_distance, avg_distance, avg_hr_distance,
+  //          ev95plus, ev95percent, barrels, brl_percent, brl_pa
+  merge('sv_bat_ev', r => ({
+    sv_attempts: sv(r, ['attempts']),
+    sv_avgHitAngle: sv(r, ['avg_hit_angle']),
+    sv_evAngleSweetSpot: sv(r, ['anglesweetspotpercent']),
+    sv_maxHitSpeed: sv(r, ['max_hit_speed']),
+    sv_avgHitSpeed: sv(r, ['avg_hit_speed']),       // season EV Avg
+    sv_ev50: sv(r, ['ev50']),
+    sv_evFBLD: sv(r, ['fbld']),
+    sv_evGB: sv(r, ['gb']),
+    sv_maxDistance: sv(r, ['max_distance']),
+    sv_avgDistance: sv(r, ['avg_distance']),
+    sv_avgHRDistance: sv(r, ['avg_hr_distance']),
+    sv_ev95Plus: sv(r, ['ev95plus']),
+    sv_ev95Pct: sv(r, ['ev95percent']),
+    sv_barrelsCount: sv(r, ['barrels']),
+    sv_brlPct: sv(r, ['brl_percent']),
+    sv_brlPA: sv(r, ['brl_pa']),
+  }));
+}
+
+function aggregateSavantPitchers() {
+  state.savantPitchers = {};
+  const merge = (slotId, extractor) => {
+    const rows = state.csvData[slotId] || [];
+    rows.forEach(r => {
+      const key = savantNameKey(r);
+      if (!key) return;
+      if (!state.savantPitchers[key]) state.savantPitchers[key] = { name: key };
+      Object.assign(state.savantPitchers[key], extractor(r));
+    });
+  };
+
+  // Player Pitching — season overall allowed
+  merge('sv_pit_basic', r => ({
+    sv_paFaced: sv(r, ['pa']),
+    sv_kPctAllowed: sv(r, ['k_percent']),
+    sv_bbPctAllowed: sv(r, ['bb_percent']),
+    sv_wOBAAllowed: sv(r, ['woba']),
+    sv_xwOBAAllowed: sv(r, ['xwoba']),
+    sv_sweetSpotAllowed: sv(r, ['sweet_spot_percent']),
+    sv_barrelPctAllowed: sv(r, ['barrel_batted_rate']),
+    sv_hardHitPctAllowed: sv(r, ['hard_hit_percent']),
+    sv_bestSpeedAllowed: sv(r, ['avg_best_speed']),
+    sv_hyperSpeedAllowed: sv(r, ['avg_hyper_speed']),
+  }));
+
+  // Pitcher Bat Tracking vs LHB / vs RHB (the batter's hand is what matters here)
+  ['L', 'R'].forEach(batterSide => {
+    const slot = batterSide === 'L' ? 'sv_pit_tracking_L' : 'sv_pit_tracking_R';
+    merge(slot, r => ({
+      [`sv_batSpeedAllowed_vs${batterSide}HB`]: sv(r, ['avg_bat_speed']),
+      [`sv_hardSwingAllowed_vs${batterSide}HB`]: sv(r, ['hard_swing_rate']),
+      [`sv_squaredUpContactAllowed_vs${batterSide}HB`]: sv(r, ['squared_up_per_bat_contact']),
+      [`sv_squaredUpSwingAllowed_vs${batterSide}HB`]: sv(r, ['squared_up_per_swing']),
+      [`sv_blastContactAllowed_vs${batterSide}HB`]: sv(r, ['blast_per_bat_contact']),
+      [`sv_blastSwingAllowed_vs${batterSide}HB`]: sv(r, ['blast_per_swing']),
+      [`sv_swingLengthAllowed_vs${batterSide}HB`]: sv(r, ['swing_length']),
+      [`sv_runValueAllowed_vs${batterSide}HB`]: sv(r, ['batter_run_value']),
+    }));
+  });
+
+  // Pitcher Batted Ball Profile vs LHB / vs RHB
+  ['L', 'R'].forEach(batterSide => {
+    const slot = batterSide === 'L' ? 'sv_pit_profile_L' : 'sv_pit_profile_R';
+    merge(slot, r => ({
+      [`sv_bbeAllowed_vs${batterSide}HB`]: sv(r, ['bbe']),
+      [`sv_gbRateAllowed_vs${batterSide}HB`]: sv(r, ['gb_rate']),
+      [`sv_airRateAllowed_vs${batterSide}HB`]: sv(r, ['air_rate']),
+      [`sv_fbRateAllowed_vs${batterSide}HB`]: sv(r, ['fb_rate']),
+      [`sv_ldRateAllowed_vs${batterSide}HB`]: sv(r, ['ld_rate']),
+      [`sv_pullAirRateAllowed_vs${batterSide}HB`]: sv(r, ['pull_air_rate']),
+      [`sv_straightAirRateAllowed_vs${batterSide}HB`]: sv(r, ['straight_air_rate']),
+      [`sv_oppoAirRateAllowed_vs${batterSide}HB`]: sv(r, ['oppo_air_rate']),
+    }));
+  });
+
+  // EV & Barrels allowed
+  merge('sv_pit_ev', r => ({
+    sv_attemptsAllowed: sv(r, ['attempts']),
+    sv_evAngleSweetSpotAllowed: sv(r, ['anglesweetspotpercent']),
+    sv_maxHitSpeedAllowed: sv(r, ['max_hit_speed']),
+    sv_avgHitSpeedAllowed: sv(r, ['avg_hit_speed']),
+    sv_ev50Allowed: sv(r, ['ev50']),
+    sv_evFBLDAllowed: sv(r, ['fbld']),
+    sv_avgDistanceAllowed: sv(r, ['avg_distance']),
+    sv_avgHRDistanceAllowed: sv(r, ['avg_hr_distance']),
+    sv_ev95PctAllowed: sv(r, ['ev95percent']),
+    sv_brlPctAllowed: sv(r, ['brl_percent']),
+    sv_brlPAAllowed: sv(r, ['brl_pa']),
+  }));
+}
+
+// =========================================================================
+// ROSTERS — Hitters.csv + Pitchers.csv (map player → team)
+// =========================================================================
+function aggregateRosters() {
+  state.hitterTeams = {};
+  (state.csvData.hitters || []).forEach(r => {
+    const name = (r.Player || r.player || '').toString().trim();
+    if (!name) return;
+    const key = name.toLowerCase();
+    state.hitterTeams[key] = {
+      name, team: (r.Team || '').toString().trim().toUpperCase(),
+      pos: r.Pos || '',
+      hr: parseNum(r.HR), avg: r.AVG, obp: r.OBP, slg: r.SLG, ops: r.OPS,
+    };
+  });
+
+  state.pitcherTeams = {};
+  (state.csvData.pitchers || []).forEach(r => {
+    const name = (r.Player || r.player || '').toString().trim();
+    if (!name) return;
+    const key = name.toLowerCase();
+    state.pitcherTeams[key] = {
+      name, team: (r.Team || '').toString().trim().toUpperCase(),
+      era: parseNum(r.ERA), whip: parseNum(r.WHIP),
+      k: parseNum(r.K), bb: parseNum(r.BB), hr: parseNum(r.HR),
+      ip: parseNum(r.IP), gs: parseNum(r.GS),
+    };
+  });
+}
+
+// =========================================================================
+// INFER GAMES
+// =========================================================================
+function inferGames() {
+  state.games = [];
+  if (!state.csvData.bd) return;
+  const rows = state.csvData.bd;
+  const allDates = [...new Set(rows.map(r => r['Date']).filter(Boolean))].sort();
+  const recentDate = allDates[allDates.length - 1];
+  const recentRows = rows.filter(r => r['Date'] === recentDate);
+  const parks = [...new Set(recentRows.map(r => r['Ballpark']).filter(Boolean))];
+  parks.forEach(park => state.games.push({ ballpark: park, date: recentDate }));
+}
+
+// =========================================================================
+// MLB STATS API — auto-fetch today's games + probable pitchers
+// =========================================================================
+async function fetchTodaysSchedule() {
+  const btn = document.getElementById('fetch-schedule-btn');
+  btn.disabled = true;
+  btn.innerHTML = '📅 FETCHING <span class="loading-spinner"></span>';
+
+  try {
+    // Today in America/New_York (MLB's default timezone)
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const dateStr = `${yyyy}-${mm}-${dd}`;
+
+    // Parallel: schedule + all-players handedness
+    const scheduleUrl = `https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=${dateStr}&hydrate=probablePitcher,team,venue`;
+    const playersUrl = `https://statsapi.mlb.com/api/v1/sports/1/players?season=${yyyy}&fields=people,id,fullName,batSide,pitchHand,primaryPosition,currentTeam`;
+
+    const [scheduleRes, playersRes] = await Promise.all([fetch(scheduleUrl), fetch(playersUrl)]);
+    const data = await scheduleRes.json();
+    const playersData = await playersRes.json().catch(() => ({ people: [] }));
+
+    // Build handedness map from all-players endpoint — keyed by lowercase full name
+    state.playerHandedness = {};
+    (playersData.people || []).forEach(p => {
+      if (!p.fullName) return;
+      const key = p.fullName.toLowerCase();
+      state.playerHandedness[key] = {
+        id: p.id,
+        fullName: p.fullName,
+        batSide: p.batSide?.code || '',
+        throws: p.pitchHand?.code || '',
+        position: p.primaryPosition?.abbreviation || '',
+      };
+    });
+
+    state.schedule = [];
+    state.teamToGame = {};
+
+    const games = (data.dates?.[0]?.games) || [];
+    games.forEach(g => {
+      const homeId = g.teams?.home?.team?.id;
+      const awayId = g.teams?.away?.team?.id;
+      const homeAbbr = MLB_TEAM_ID_TO_ABBR[homeId] || g.teams?.home?.team?.abbreviation || '';
+      const awayAbbr = MLB_TEAM_ID_TO_ABBR[awayId] || g.teams?.away?.team?.abbreviation || '';
+
+      const venueName = g.venue?.name || '';
+      const parkKey = VENUE_TO_PARK_KEY[venueName] || venueName;
+
+      const homePitcher = g.teams?.home?.probablePitcher;
+      const awayPitcher = g.teams?.away?.probablePitcher;
+
+      // Normalize game time to local-readable
+      let gameTime = '';
+      if (g.gameDate) {
+        try {
+          const d = new Date(g.gameDate);
+          gameTime = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+        } catch (e) {}
+      }
+
+      const gameObj = {
+        gamePk: g.gamePk,
+        home: homeAbbr,
+        away: awayAbbr,
+        homeTeamName: g.teams?.home?.team?.name || '',
+        awayTeamName: g.teams?.away?.team?.name || '',
+        venue: venueName,
+        parkKey,
+        time: gameTime,
+        gameDate: g.gameDate,
+        status: g.status?.detailedState || '',
+        homePitcher: homePitcher ? {
+          id: homePitcher.id,
+          fullName: homePitcher.fullName,
+          throws: homePitcher.pitchHand?.code || '',  // 'L' or 'R'
+        } : null,
+        awayPitcher: awayPitcher ? {
+          id: awayPitcher.id,
+          fullName: awayPitcher.fullName,
+          throws: awayPitcher.pitchHand?.code || '',
+        } : null,
+      };
+
+      state.schedule.push(gameObj);
+
+      // Map team abbreviation → opposing pitcher (the ONE they'll face today)
+      if (homeAbbr) {
+        state.teamToGame[homeAbbr] = { game: gameObj, isHome: true, opposingPitcher: gameObj.awayPitcher };
+      }
+      if (awayAbbr) {
+        state.teamToGame[awayAbbr] = { game: gameObj, isHome: false, opposingPitcher: gameObj.homePitcher };
+      }
+    });
+
+    // Build games array (for weather fetching) from unique parks
+    state.games = state.schedule
+      .filter(g => g.parkKey && PARK_META[g.parkKey])
+      .map(g => ({ ballpark: g.parkKey, date: dateStr }));
+
+    // De-duplicate parks (doubleheaders at same park)
+    const seen = new Set();
+    state.games = state.games.filter(g => {
+      if (seen.has(g.ballpark)) return false;
+      seen.add(g.ballpark);
+      return true;
+    });
+
+    renderSchedule();
+
+    // Re-aggregate batters so new handedness data feeds into batSide fallback
+    if (state.batters.length) {
+      aggregateBatters();
+    }
+
+    // If rankings already exist, refresh them to apply new schedule/matchups
+    if (state.rankings.length) {
+      buildBoard();
+    } else {
+      renderByGame();  // still show the by-game scaffold
+    }
+
+    updateStatusBar();
+    checkReadyState();
+    const handCount = Object.keys(state.playerHandedness).length;
+    toast(`Loaded ${state.schedule.length} games · ${handCount} player hands for ${dateStr}`);
+  } catch (e) {
+    console.error('Schedule fetch failed:', e);
+    toast(`Schedule fetch failed: ${e.message}`, 'error');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '📅 FETCH TODAY\'S GAMES';
+}
+
+function renderSchedule() {
+  const section = document.getElementById('schedule-section');
+  const container = document.getElementById('games-schedule');
+  const meta = document.getElementById('schedule-meta');
+  container.innerHTML = '';
+
+  if (!state.schedule.length) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+  meta.textContent = `${state.schedule.length} games · ${state.schedule.filter(g => g.homePitcher && g.awayPitcher).length} with both pitchers`;
+
+  state.schedule.forEach(g => {
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    const homeP = g.homePitcher;
+    const awayP = g.awayPitcher;
+    card.innerHTML = `
+      <div class="game-card-teams">${TEAM_FULL_NAMES[g.away] || g.away} @ ${TEAM_FULL_NAMES[g.home] || g.home}</div>
+      <div class="game-card-venue">${g.venue || '—'}</div>
+      <div class="game-card-pitchers">
+        <div class="game-card-pitcher">
+          <span class="pname">${awayP?.fullName || '— TBD —'}</span>
+          <span class="phand ${awayP?.throws === 'L' ? 'lhp' : ''}">${awayP ? awayP.throws + 'HP' : ''}</span>
+        </div>
+        <div class="game-card-pitcher">
+          <span class="pname">${homeP?.fullName || '— TBD —'}</span>
+          <span class="phand ${homeP?.throws === 'L' ? 'lhp' : ''}">${homeP ? homeP.throws + 'HP' : ''}</span>
+        </div>
+      </div>
+      <div class="game-card-time">${g.time || ''} ${g.status && g.status !== 'Scheduled' ? '· ' + g.status : ''}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+// =========================================================================
+// WEATHER
+// =========================================================================
+async function fetchAllWeather() {
+  if (!state.games.length) { toast('No games to fetch', 'warn'); return; }
+  const btn = document.getElementById('fetch-weather-btn');
+  btn.disabled = true;
+  btn.innerHTML = '🌤 FETCHING <span class="loading-spinner"></span>';
+
+  let fetched = 0;
+  for (const game of state.games) {
+    const park = PARK_META[game.ballpark];
+    if (!park) continue;
+    if (park.dome === 'closed') {
+      state.weather[game.ballpark] = { dome: 'closed', park };
+      continue;
+    }
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${park.lat}&longitude=${park.lng}&hourly=temperature_2m,relativehumidity_2m,surface_pressure,windspeed_10m,winddirection_10m&temperature_unit=fahrenheit&windspeed_unit=mph&pressure_unit=hPa&timezone=auto&forecast_days=2`;
+      const r = await fetch(url);
+      const data = await r.json();
+      state.weather[game.ballpark] = parseWeather(data, park);
+      fetched++;
+    } catch (e) {
+      console.error('Weather fetch failed:', game.ballpark, e);
+    }
+  }
+
+  persistState();
+  renderWeatherSection();
+  btn.disabled = false;
+  btn.innerHTML = '🌤 FETCH WEATHER';
+  toast(`Weather fetched for ${fetched} parks`);
+  if (state.rankings.length) renderBoard();
+}
+
+function parseWeather(apiData, park) {
+  if (!apiData.hourly) return null;
+  const times = apiData.hourly.time;
+  const now = new Date();
+  const gameHour = 19;
+  let targetIdx = -1;
+  for (let i = 0; i < times.length; i++) {
+    const t = new Date(times[i]);
+    if (t.getHours() === gameHour && t > now) { targetIdx = i; break; }
+  }
+  if (targetIdx === -1) targetIdx = 0;
+
+  const hours = [0, 1, 2].map(offset => {
+    const idx = Math.min(targetIdx + offset, times.length - 1);
+    return {
+      time: times[idx],
+      temp: apiData.hourly.temperature_2m[idx],
+      humidity: apiData.hourly.relativehumidity_2m[idx],
+      pressure: apiData.hourly.surface_pressure[idx],
+      windSpeed: apiData.hourly.windspeed_10m[idx],
+      windDir: apiData.hourly.winddirection_10m[idx],
+    };
+  });
+  return { park, dome: park.dome, hours };
+}
+
+function renderWeatherSection() {
+  const container = document.getElementById('games-weather');
+  container.innerHTML = '';
+  if (!Object.keys(state.weather).length) {
+    document.getElementById('weather-section').style.display = 'none';
+    return;
+  }
+  document.getElementById('weather-section').style.display = 'block';
+
+  Object.entries(state.weather).forEach(([parkName, wx]) => {
+    if (!wx) return;
+    const card = document.createElement('div');
+    card.className = 'game-wx-card';
+
+    if (wx.dome === 'closed') {
+      card.innerHTML = `
+        <div class="game-wx-header"><div class="game-wx-teams">${parkName}</div><div class="game-wx-park">Dome</div></div>
+        <div class="dome-banner">🏟️ Climate Controlled</div>`;
+    } else if (wx.hours) {
+      const h0 = wx.hours[0];
+      card.innerHTML = `
+        <div class="game-wx-header">
+          <div class="game-wx-teams">${parkName}</div>
+          <div class="game-wx-park">${wx.park.dome === 'retractable' ? '🔄 Retract.' : 'Open'}</div>
+        </div>
+        <div class="game-wx-grid">
+          <div class="wx-cell"><div class="wx-cell-label">Temp</div><div class="wx-cell-value">${Math.round(h0.temp)}°F</div></div>
+          <div class="wx-cell"><div class="wx-cell-label">Wind</div><div class="wx-cell-value">${Math.round(h0.windSpeed)}mph</div></div>
+          <div class="wx-cell"><div class="wx-cell-label">Humid</div><div class="wx-cell-value">${Math.round(h0.humidity)}%</div></div>
+          <div class="wx-cell"><div class="wx-cell-label">Press</div><div class="wx-cell-value">${Math.round(h0.pressure)}</div></div>
+        </div>
+        <div style="margin-top:8px; font-family:'DM Mono', monospace; font-size:9px; color:var(--text-faint); letter-spacing:1px;">
+          +1H: ${Math.round(wx.hours[1].temp)}° / ${Math.round(wx.hours[1].windSpeed)}mph · +2H: ${Math.round(wx.hours[2].temp)}° / ${Math.round(wx.hours[2].windSpeed)}mph
+        </div>`;
+    }
+    container.appendChild(card);
+  });
+}
+
+// =========================================================================
+// BUILD BOARD
+// =========================================================================
+function buildBoard() {
+  const statusEl = document.getElementById('build-status');
+  statusEl.innerHTML = 'Building...<span class="loading-spinner"></span>';
+
+  setTimeout(() => {
+    try {
+      if (!state.batters.length) throw new Error('No batter data');
+
+      const odds = {};
+      (state.csvData.propfinder_odds || []).forEach(r => {
+        const keys = Object.keys(r);
+        const nameKey = keys.find(k => /player|name|batter/i.test(k));
+        const oddsKey = keys.find(k => /odds|ml|fanduel/i.test(k));
+        if (nameKey) odds[String(r[nameKey]).trim().toLowerCase()] = oddsKey ? r[oddsKey] : null;
+      });
+
+      const zFields = ['avgEV', 'avgBatSpeed', 'avgHRParks', 'barrelRate', 'qualifyingEVRate', 'flyLineRate', 'avgDist', 'maxHRParks', 'qualifyingLARate'];
+      const zstats = {};
+      zFields.forEach(f => {
+        const vals = state.batters.map(b => b[f]).filter(v => v !== null && !isNaN(v));
+        const m = vals.length ? mean(vals) : 0;
+        const v = vals.length ? mean(vals.map(x => (x - m) ** 2)) : 1;
+        zstats[f] = { mean: m, std: Math.sqrt(v) || 1 };
+      });
+
+      const rankings = state.batters.map(batter => {
+        const park = PARK_META[batter.ballpark] || { hrFactor: 1.0 };
+        const parkFactor = park.hrFactor;
+        const wx = state.weather[batter.ballpark];
+        const weatherFactor = computeWeatherFactor(wx);
+        const opposingPitcher = findOpposingPitcher(batter);
+
+        // Lookup Savant data by name (BD batter name → normalized Savant key)
+        const savantBatter = state.savantBatters[batter.name.toLowerCase()] || null;
+        const savantPitcher = opposingPitcher
+          ? (state.savantPitchers[opposingPitcher.name.toLowerCase()]
+             || findSavantPitcherByLastName(opposingPitcher.name))
+          : null;
+
+        const powerScore = computePowerScore(batter, savantBatter, opposingPitcher, zstats);
+        const matchupScore = computeMatchupScore(batter, opposingPitcher, savantPitcher);
+        const parkScore = ((parkFactor - 0.85) / 0.30) * 100;
+        const weatherScore = ((weatherFactor - 0.80) / 0.45) * 100;
+        const streakScore = computeStreakScore(batter);
+
+        const scores = {
+          composite: computeCompositeScore(powerScore, matchupScore, parkScore, weatherScore, streakScore),
+          zscore: computeZScoreScore(batter, savantBatter, opposingPitcher, savantPitcher, parkFactor, weatherFactor, zstats),
+          multiplicative: computeMultiplicativeScore(batter, savantBatter, opposingPitcher, savantPitcher, parkFactor, weatherFactor),
+        };
+
+        return {
+          batter, opposingPitcher, savantBatter, savantPitcher,
+          parkFactor, parkName: batter.ballpark,
+          weather: wx, weatherFactor, scores,
+          powerScore, matchupScore, parkScore, weatherScore, streakScore,
+          odds: odds[batter.name.toLowerCase()] || null,
+          signals: buildSignals(batter, opposingPitcher, weatherFactor, parkFactor, savantBatter, savantPitcher),
+          tier: null,
+        };
+      });
+
+      const filtered = rankings.filter(r => r.batter.events >= 3);
+
+      const sorted = [...filtered].sort((a, b) => b.scores.composite - a.scores.composite);
+      sorted.forEach((r, idx) => {
+        const pct = idx / sorted.length;
+        if (pct < 0.05) r.tier = 'elite';
+        else if (pct < 0.20) r.tier = 'prime';
+      });
+
+      state.rankings = filtered;
+      updateStatusBar();
+      renderBoard();
+      renderByGame();
+      statusEl.textContent = `✓ Built ${filtered.length} rankings (${rankings.length - filtered.length} filtered for <3 BBE)`;
+      setTimeout(() => { statusEl.textContent = ''; }, 5000);
+    } catch (e) {
+      console.error(e);
+      statusEl.textContent = `Error: ${e.message}`;
+      toast(`Build failed: ${e.message}`, 'error');
+    }
+  }, 100);
+}
+
+// Find who a batter is facing today using:
+//   (1) Hitters.csv → batter's team
+//   (2) MLB schedule (teamToGame) → opposing pitcher full name + handedness
+//   (3) Match that pitcher against PvR/PvL (PropFinder) and Savant pitchers by last-name + first-initial
+function findOpposingPitcher(batter) {
+  const hitterEntry = state.hitterTeams[batter.name.toLowerCase()];
+  const batterTeam = hitterEntry?.team;
+  if (!batterTeam) return null;
+
+  const matchup = state.teamToGame[batterTeam];
+  if (!matchup || !matchup.opposingPitcher) return null;
+
+  const oppName = matchup.opposingPitcher.fullName;
+  const oppThrows = matchup.opposingPitcher.throws;  // 'L' or 'R'
+
+  // Build PropFinder pitcher key: "Foster Griffin" → "griffin_f"
+  const key = makeBatterToPitcherKey(oppName);
+  let pfPitcher = state.pitchers[key];
+
+  // Fallback: last-name-only match in case initial doesn't align
+  if (!pfPitcher) {
+    const last = oppName.toLowerCase().split(/\s+/).pop();
+    pfPitcher = Object.values(state.pitchers).find(p => {
+      const pLast = p.name.toLowerCase().replace(/\./g, '').split(/\s+/).pop();
+      return pLast === last;
+    });
+  }
+
+  // Merge full-name + handedness from schedule (PropFinder only has "K. Bradish")
+  if (pfPitcher) {
+    return { ...pfPitcher, fullName: oppName, throws: oppThrows };
+  }
+
+  // If no PropFinder match, return a synthetic pitcher with just the schedule info
+  return { name: oppName, fullName: oppName, throws: oppThrows };
+}
+
+function computePowerScore(b, savantBatter, opposingPitcher, zstats) {
+  const events = b.events || 0;
+
+  // Bayesian shrinkage: blend raw rate toward league average based on sample size.
+  // For N events, shrink weight = N / (N + K) where K is prior strength.
+  // K=12 means a batter with 12 BBE gets 50/50 weight between their rate and league avg.
+  const shrink = (rawRate, leagueAvg, K = 12) => {
+    if (rawRate === null || rawRate === undefined || isNaN(rawRate)) return leagueAvg;
+    const w = events / (events + K);
+    return w * rawRate + (1 - w) * leagueAvg;
+  };
+
+  // Shrink PropFinder rate fields toward league averages before z-scoring
+  const shrunk = {
+    avgHRParks: shrink(b.avgHRParks, 5),        // league avg HR Parks per batted ball ~5
+    maxHRParks: b.maxHRParks ?? 0,              // max is OK as-is (it's a ceiling, not a rate)
+    barrelRate: shrink(b.barrelRate, 8, 10),    // leagueavg 8%, K=10
+    qualifyingEVRate: shrink(b.qualifyingEVRate, 35),  // ~35% of BBEs >=90mph league-wide
+    avgEV: shrink(b.avgEV, 89, 8),              // tighter shrinkage (EV is less volatile)
+    avgBatSpeed: shrink(b.avgBatSpeed, 72, 8),
+    qualifyingLARate: shrink(b.qualifyingLARate, 22),
+    flyLineRate: shrink(b.flyLineRate, 60, 8),  // FB+LD rate ~60% of BBE league-wide
+    avgDist: shrink(b.avgDist, 180, 8),
+  };
+
+  const z = (val, field) => {
+    if (val === null || val === undefined || isNaN(val)) return 0;
+    return (val - zstats[field].mean) / zstats[field].std;
+  };
+
+  // PropFinder recent-form component — uses shrunk rates
+  const pfRaw =
+    z(shrunk.avgHRParks, 'avgHRParks') * 0.25 +
+    z(shrunk.maxHRParks, 'maxHRParks') * 0.10 +
+    z(shrunk.barrelRate, 'barrelRate') * 0.18 +
+    z(shrunk.qualifyingEVRate, 'qualifyingEVRate') * 0.12 +
+    z(shrunk.avgEV, 'avgEV') * 0.08 +
+    z(shrunk.avgBatSpeed, 'avgBatSpeed') * 0.07 +
+    z(shrunk.qualifyingLARate, 'qualifyingLARate') * 0.08 +
+    z(shrunk.flyLineRate, 'flyLineRate') * 0.05 +
+    z(shrunk.avgDist, 'avgDist') * 0.07;
+
+  // Savant component — season data is already a big sample, no shrinkage needed
+  let svRaw = 0;
+  let svWeight = 0;
+  if (savantBatter) {
+    const zBy = (val, m, sd) => val !== null && val !== undefined && !isNaN(val) ? (val - m) / sd : null;
+    const pSide = opposingPitcher?.throws === 'L' ? 'L' : 'R';
+    const sideBatSpeed = savantBatter[`sv_batSpeed_vs${pSide}`];
+    const sideSquaredUp = savantBatter[`sv_squaredUpContact_vs${pSide}`];
+    const sideBlasts = savantBatter[`sv_blastSwing_vs${pSide}`];
+    const sidePullAir = savantBatter[`sv_pullAirRate_vs${pSide}`];
+    const sideFB = savantBatter[`sv_fbRate_vs${pSide}`];
+
+    const parts = [
+      { z: zBy(savantBatter.sv_barrelPct, 7.5, 3), w: 0.18 },
+      { z: zBy(savantBatter.sv_hardHitPct, 40, 6), w: 0.10 },
+      { z: zBy(savantBatter.sv_avgHitSpeed, 89, 2.5), w: 0.08 },
+      { z: zBy(savantBatter.sv_ev50, 102, 3), w: 0.06 },
+      { z: zBy(savantBatter.sv_sweetSpotPct, 33, 4), w: 0.06 },
+      { z: zBy(sideBatSpeed, 72, 3), w: 0.08 },
+      { z: zBy(sideSquaredUp, 0.28, 0.05), w: 0.05 },
+      { z: zBy(sideBlasts, 0.13, 0.05), w: 0.08 },
+      { z: zBy(sidePullAir, 0.20, 0.05), w: 0.12 },
+      { z: zBy(sideFB, 0.25, 0.06), w: 0.05 },
+      { z: zBy(savantBatter.sv_evFBLD, 92, 3), w: 0.08 },
+      { z: zBy(savantBatter.sv_brlPA, 3.5, 1.5), w: 0.15 },
+      { z: zBy(savantBatter.sv_avgHRDistance, 395, 10), w: 0.03 },
+    ];
+    parts.forEach(p => {
+      if (p.z !== null) { svRaw += p.z * p.w; svWeight += p.w; }
+    });
+    if (svWeight > 0) svRaw = svRaw / svWeight * 1.4;
+  }
+
+  // Since PropFinder rates are now shrunk, sample dampening isn't needed — the rates
+  // themselves already regress small-sample hitters to the mean. Just blend with Savant.
+  const savantAvailability = Math.min(1.0, svWeight / 0.8);
+  const savantBlendWeight = 0.40 * savantAvailability;  // slightly higher Savant weight
+  const pfBlendWeight = 1 - savantBlendWeight;
+
+  const blended = (pfRaw * pfBlendWeight) + (svRaw * savantBlendWeight);
+  return Math.max(0, Math.min(100, 50 + blended * 15));
+}
+
+// Helper: match Savant pitcher by last name when name formats differ
+function findSavantPitcherByLastName(name) {
+  const last = String(name).toLowerCase().replace(/\./g, '').trim().split(/\s+/).pop();
+  if (!last) return null;
+  return Object.values(state.savantPitchers).find(p => {
+    const pLast = p.name.split(/\s+/).pop();
+    return pLast === last;
+  }) || null;
+}
+
+function computeMatchupScore(batter, pitcher, savantPitcher) {
+  const batSide = batter.batSide || 'R';
+  const sideKey = batSide === 'S' ? 'R' : batSide;  // switch-hitters default to R-side lookup
+  const AVG = { barrelPct: 7.5, hardHitPct: 40, hr9: 1.2, iso: 0.150, woba: 0.315, evFBLD: 92, brlPct: 7.5, pullAir: 0.20, fb: 0.25 };
+
+  // PropFinder component: today's starter splits vs this batter's hand
+  let pfComponent = null;
+  if (pitcher) {
+    const split = batSide === 'L' ? pitcher.vsL : (batSide === 'R' ? pitcher.vsR : pitcher.vsR || pitcher.vsL);
+    if (split) {
+      const barrelDelta = ((split.barrelPct ?? AVG.barrelPct) - AVG.barrelPct) / 3;
+      const hhDelta = ((split.hardHitPct ?? AVG.hardHitPct) - AVG.hardHitPct) / 5;
+      const hr9Delta = ((split.hr9 ?? AVG.hr9) - AVG.hr9) / 0.5;
+      const isoDelta = ((split.iso ?? AVG.iso) - AVG.iso) / 0.04;
+      const wobaDelta = ((split.woba ?? AVG.woba) - AVG.woba) / 0.03;
+      pfComponent = barrelDelta * 0.30 + hhDelta * 0.18 + hr9Delta * 0.22 + isoDelta * 0.15 + wobaDelta * 0.15;
+    }
+  }
+
+  // Savant component: pitcher's allowed rates to this batter's side
+  let svComponent = null;
+  if (savantPitcher) {
+    const parts = [];
+
+    // Overall (not side-split)
+    if (savantPitcher.sv_barrelPctAllowed != null) parts.push({ z: (savantPitcher.sv_barrelPctAllowed - AVG.barrelPct) / 3, w: 0.20 });
+    if (savantPitcher.sv_hardHitPctAllowed != null) parts.push({ z: (savantPitcher.sv_hardHitPctAllowed - AVG.hardHitPct) / 5, w: 0.12 });
+    if (savantPitcher.sv_wOBAAllowed != null) parts.push({ z: (savantPitcher.sv_wOBAAllowed - AVG.woba) / 0.03, w: 0.10 });
+    if (savantPitcher.sv_brlPctAllowed != null) parts.push({ z: (savantPitcher.sv_brlPctAllowed - AVG.brlPct) / 3, w: 0.12 });
+    if (savantPitcher.sv_evFBLDAllowed != null) parts.push({ z: (savantPitcher.sv_evFBLDAllowed - AVG.evFBLD) / 3, w: 0.10 });
+    if (savantPitcher.sv_brlPAAllowed != null) parts.push({ z: (savantPitcher.sv_brlPAAllowed - 3.5) / 1.2, w: 0.10 });
+
+    // Side-specific (keyed by batter's hand)
+    const pullAirSide = savantPitcher[`sv_pullAirRateAllowed_vs${sideKey}HB`];
+    const fbSide = savantPitcher[`sv_fbRateAllowed_vs${sideKey}HB`];
+    const blastsSide = savantPitcher[`sv_blastSwingAllowed_vs${sideKey}HB`];
+    const squaredUpSide = savantPitcher[`sv_squaredUpSwingAllowed_vs${sideKey}HB`];
+    if (pullAirSide != null) parts.push({ z: (pullAirSide - AVG.pullAir) / 0.05, w: 0.18 });  // biggest HR trajectory signal
+    if (fbSide != null) parts.push({ z: (fbSide - AVG.fb) / 0.06, w: 0.08 });
+    if (blastsSide != null) parts.push({ z: (blastsSide - 0.13) / 0.05, w: 0.08 });
+    if (squaredUpSide != null) parts.push({ z: (squaredUpSide - 0.20) / 0.05, w: 0.05 });
+
+    if (parts.length > 0) {
+      const totalW = parts.reduce((a, p) => a + p.w, 0);
+      svComponent = parts.reduce((a, p) => a + p.z * p.w, 0) / totalW * 1.3;
+    }
+  }
+
+  // Blend: if both exist, 55% PropFinder (today's splits) / 45% Savant (season allowed)
+  let raw;
+  if (pfComponent !== null && svComponent !== null) raw = pfComponent * 0.55 + svComponent * 0.45;
+  else if (pfComponent !== null) raw = pfComponent;
+  else if (svComponent !== null) raw = svComponent;
+  else return 50;
+
+  return Math.max(0, Math.min(100, 50 + raw * 11));
+}
+
+function computeStreakScore(b) {
+  // Need at least 3 distinct L5 game-days for recency to be meaningful.
+  // With 1-2 games, we don't know if "hot" is real or a single outlier.
+  if (!b.l5Games || b.l5Games < 3) return 50;
+
+  let score = 50;
+
+  // Delta between L5 avg HR Parks and season avg — core hot/cold signal
+  // Shrinkage: a delta from a 3-event sample is weaker than a 10-event sample
+  if (b.l5AvgHRParks !== null && b.avgHRParks !== null) {
+    const rawDelta = b.l5AvgHRParks - b.avgHRParks;
+    const shrinkWeight = Math.min(1.0, b.l5Events / 10);  // full weight at 10+ L5 events
+    const delta = rawDelta * shrinkWeight;
+    score += (delta / 4) * 10;
+  }
+
+  // L5 barrel rate delta — shrink small-sample deltas
+  if (b.l5BarrelRate != null && b.barrelRate != null && b.l5Events >= 3) {
+    const rawDelta = b.l5BarrelRate - b.barrelRate;
+    const shrinkWeight = Math.min(1.0, b.l5Events / 10);
+    score += (rawDelta * shrinkWeight / 8) * 6;
+  }
+
+  // L5 EV delta
+  if (b.l5AvgEV != null && b.avgEV != null && b.l5Events >= 3) {
+    const rawDelta = b.l5AvgEV - b.avgEV;
+    const shrinkWeight = Math.min(1.0, b.l5Events / 10);
+    score += (rawDelta * shrinkWeight / 3) * 4;
+  }
+
+  // Recent HR bonus — scaled by L5 game count to avoid 2-game flukes dominating
+  // Someone with 1 HR in 5 games > 1 HR in 2 games (1 HR in 2 games could be noise)
+  if (b.l5HRs >= 2) {
+    const gameFactor = Math.min(1.0, b.l5Games / 5);  // penalize 2-game samples
+    score += 12 * gameFactor;
+  } else if (b.l5HRs === 1) {
+    const gameFactor = Math.min(1.0, b.l5Games / 5);
+    score += 6 * gameFactor;
+  }
+
+  // Cold signal — only penalize if they had a chance (4+ L5 games but no contact)
+  if (b.l5Events === 0 && b.l5Games >= 4) score -= 15;
+
+  return Math.max(0, Math.min(100, score));
+}
+
+function computeWeatherFactor(wx) {
+  if (!wx || !wx.hours || wx.dome === 'closed') return 1.0;
+  const h = wx.hours[0];
+  let f = 1.0;
+  f *= 1 + ((h.temp - 70) * 0.005);
+  f *= 1 + ((1013 - h.pressure) * 0.002);
+  f *= 1 + ((h.humidity - 50) * 0.0008);
+  if (h.windSpeed > 15) {
+    f = 0.5 * f + 0.5 * 1.0 + (h.windSpeed - 15) * 0.003;
+  }
+  return Math.max(0.80, Math.min(1.25, f));
+}
+
+// v8 weights: Power 35% · Matchup 25% · Park 15% · Weather 15% · Recency 10%
+function computeCompositeScore(power, matchup, park, weather, streak) {
+  return Math.max(0, Math.min(100,
+    power * 0.35 + matchup * 0.25 + park * 0.15 + weather * 0.15 + streak * 0.10
+  ));
+}
+
+function computeZScoreScore(batter, savantBatter, pitcher, savantPitcher, parkFactor, weatherFactor, zstats) {
+  const z = (val, field) => {
+    if (val === null || isNaN(val)) return 0;
+    return (val - zstats[field].mean) / zstats[field].std;
+  };
+  const pfZFields = ['avgEV', 'avgBatSpeed', 'avgHRParks', 'barrelRate', 'qualifyingEVRate', 'flyLineRate', 'avgDist', 'maxHRParks', 'qualifyingLARate'];
+  const pfZSum = pfZFields.reduce((a, f) => a + z(batter[f], f), 0) / pfZFields.length;
+
+  // Pitcher hand for side-specific Savant lookups
+  const pSide = pitcher?.throws === 'L' ? 'L' : 'R';
+  const sideKey = batter.batSide === 'S' ? 'R' : (batter.batSide || 'R');
+
+  let svZSum = 0, svN = 0;
+  if (savantBatter) {
+    const zBy = (v, m, s) => (v !== null && v !== undefined && !isNaN(v)) ? (v - m) / s : null;
+    const parts = [
+      zBy(savantBatter.sv_barrelPct, 7.5, 3),
+      zBy(savantBatter.sv_hardHitPct, 40, 6),
+      zBy(savantBatter.sv_avgHitSpeed, 89, 2.5),
+      zBy(savantBatter.sv_ev50, 102, 3),
+      zBy(savantBatter.sv_sweetSpotPct, 33, 4),
+      zBy(savantBatter[`sv_batSpeed_vs${pSide}`], 72, 3),
+      zBy(savantBatter[`sv_squaredUpContact_vs${pSide}`], 0.28, 0.05),
+      zBy(savantBatter[`sv_blastSwing_vs${pSide}`], 0.13, 0.05),
+      zBy(savantBatter[`sv_pullAirRate_vs${pSide}`], 0.20, 0.05),
+      zBy(savantBatter[`sv_fbRate_vs${pSide}`], 0.25, 0.06),
+      zBy(savantBatter.sv_evFBLD, 92, 3),
+      zBy(savantBatter.sv_brlPA, 3.5, 1.5),
+      zBy(savantBatter.sv_brlPct, 7.5, 3),
+      zBy(savantBatter.sv_avgHRDistance, 395, 10),
+    ].filter(v => v !== null);
+    if (parts.length) {
+      svZSum = parts.reduce((a, b) => a + b, 0) / parts.length;
+      svN = parts.length;
+    }
+  }
+
+  const blendWeight = Math.min(1.0, svN / 6);
+  const batterZ = pfZSum * (1 - 0.4 * blendWeight) + svZSum * (0.4 * blendWeight);
+
+  // Matchup modifier
+  let matchupMod = 0;
+  if (pitcher) {
+    const side = batter.batSide;
+    const split = side === 'L' ? pitcher.vsL : (side === 'R' ? pitcher.vsR : (pitcher.vsR || pitcher.vsL));
+    if (split) {
+      matchupMod += ((split.barrelPct ?? 7.5) - 7.5) / 3 * 0.5 + ((split.hr9 ?? 1.2) - 1.2) / 0.5 * 0.5;
+    }
+  }
+  if (savantPitcher) {
+    const parts = [];
+    if (savantPitcher.sv_barrelPctAllowed != null) parts.push((savantPitcher.sv_barrelPctAllowed - 7.5) / 3);
+    if (savantPitcher.sv_brlPctAllowed != null) parts.push((savantPitcher.sv_brlPctAllowed - 7.5) / 3);
+    if (savantPitcher[`sv_pullAirRateAllowed_vs${sideKey}HB`] != null) {
+      parts.push((savantPitcher[`sv_pullAirRateAllowed_vs${sideKey}HB`] - 0.20) / 0.05);
+    }
+    if (savantPitcher[`sv_fbRateAllowed_vs${sideKey}HB`] != null) {
+      parts.push((savantPitcher[`sv_fbRateAllowed_vs${sideKey}HB`] - 0.25) / 0.06);
+    }
+    if (savantPitcher.sv_evFBLDAllowed != null) parts.push((savantPitcher.sv_evFBLDAllowed - 92) / 3);
+    if (savantPitcher.sv_brlPAAllowed != null) parts.push((savantPitcher.sv_brlPAAllowed - 3.5) / 1.2);
+    if (parts.length) matchupMod += parts.reduce((a, b) => a + b, 0) / parts.length * 0.9;
+  }
+
+  const parkZ = (parkFactor - 1.0) * 3;
+  const weatherZ = (weatherFactor - 1.0) * 3;
+  // v8 weights: 35% power (batterZ=power), 25% matchup, 15% park, 15% weather, 10% recency
+  // batterZ encapsulates power signals; streak is a separate smaller component handled via streakScore
+  const total = batterZ * 3.5 + matchupMod * 2.0 + parkZ * 1.2 + weatherZ * 1.2;
+  return Math.max(0, Math.min(100, 50 + total * 8));
+}
+
+function computeMultiplicativeScore(batter, savantBatter, pitcher, savantPitcher, parkFactor, weatherFactor) {
+  const pSide = pitcher?.throws === 'L' ? 'L' : 'R';
+  const sideKey = batter.batSide === 'S' ? 'R' : (batter.batSide || 'R');
+
+  // Base HR probability: avg HR Parks / 30 (power-led signal)
+  let baseProb = (batter.avgHRParks || 5) / 30;
+
+  // Boost with Savant Brls/PA (direct HR-proxy) — elevated for power-led v8
+  if (savantBatter && savantBatter.sv_brlPA != null) {
+    baseProb *= Math.pow(Math.max(0.5, savantBatter.sv_brlPA / 3.5), 0.5);  // up from 0.3
+  }
+
+  let rate = baseProb;
+
+  // Park + weather restored per v8 (15% each)
+  rate *= Math.pow(parkFactor, 0.9);     // was 0.35 in v7
+  rate *= Math.pow(weatherFactor, 0.9);  // was 0.4 in v7
+
+  // Recent form barrel rate — elevated for power
+  rate *= Math.pow(Math.max(0.5, (batter.barrelRate || 5) / 8), 0.5);  // up from 0.4
+
+  // L5 games recency — reduced to 10% weight in v8
+  if (batter.l5AvgHRParks != null && batter.avgHRParks != null) {
+    const l5Mult = (batter.l5AvgHRParks + 1) / (batter.avgHRParks + 1);
+    rate *= Math.pow(Math.max(0.7, Math.min(1.6, l5Mult)), 0.25);  // down from 0.5
+  }
+
+  // Savant side-specific batter pull air — power signal
+  if (savantBatter) {
+    const pullAirSide = savantBatter[`sv_pullAirRate_vs${pSide}`];
+    if (pullAirSide != null) {
+      rate *= Math.pow(Math.max(0.5, pullAirSide / 0.20), 0.4);
+    }
+  }
+
+  // Matchup — moderate weight at 25% (down from dominant v7)
+  if (pitcher) {
+    const side = batter.batSide;
+    const split = side === 'L' ? pitcher.vsL : (side === 'R' ? pitcher.vsR : (pitcher.vsR || pitcher.vsL));
+    if (split) {
+      const barrelMult = (split.barrelPct ?? 7.5) / 7.5;
+      const hr9Mult = (split.hr9 ?? 1.2) / 1.2;
+      const wobaMult = (split.woba ?? 0.315) / 0.315;
+      rate *= Math.pow(barrelMult, 0.45);  // down from 0.7
+      rate *= Math.pow(hr9Mult, 0.4);       // down from 0.6
+      rate *= Math.pow(wobaMult, 0.3);      // down from 0.5
+    }
+  }
+
+  if (savantPitcher) {
+    if (savantPitcher.sv_brlPctAllowed != null) {
+      rate *= Math.pow(Math.max(0.5, savantPitcher.sv_brlPctAllowed / 7.5), 0.3);  // down
+    }
+    if (savantPitcher.sv_brlPAAllowed != null) {
+      rate *= Math.pow(Math.max(0.5, savantPitcher.sv_brlPAAllowed / 3.5), 0.25);  // down
+    }
+    const pullAirAllowed = savantPitcher[`sv_pullAirRateAllowed_vs${sideKey}HB`];
+    if (pullAirAllowed != null) {
+      rate *= Math.pow(Math.max(0.6, pullAirAllowed / 0.20), 0.3);  // down
+    }
+    const fbAllowed = savantPitcher[`sv_fbRateAllowed_vs${sideKey}HB`];
+    if (fbAllowed != null) {
+      rate *= Math.pow(Math.max(0.6, fbAllowed / 0.25), 0.2);
+    }
+  }
+
+  return Math.max(0, Math.min(100, rate * 100));
+}
+
+function buildSignals(b, p, weatherFactor, parkFactor, savantBatter, savantPitcher) {
+  const signals = [];
+
+  // Max HR Parks signal
+  if (b.maxHRParks >= 30) signals.push({ type: 'fire', text: '🔥 HIT IN ALL 30 PARKS' });
+  else if (b.eliteHRParks >= 3) signals.push({ type: 'hot', text: `${b.eliteHRParks}× 10+ HR-park balls` });
+
+  // L5 games recency signals
+  if (b.l5HRs >= 2) signals.push({ type: 'fire', text: `🚀 ${b.l5HRs} HR in L5 games` });
+  else if (b.l5HRs === 1) signals.push({ type: 'hot', text: '🔥 HR in L5 games' });
+  if (b.l5AvgHRParks !== null && b.avgHRParks !== null && (b.l5AvgHRParks - b.avgHRParks > 4)) {
+    signals.push({ type: 'hot', text: `📈 L5 avg HRP ${b.l5AvgHRParks.toFixed(1)}` });
+  }
+  if (b.l5BarrelRate && b.barrelRate && b.l5BarrelRate - b.barrelRate > 8) {
+    signals.push({ type: 'hot', text: `🔥 L5 barrel ${b.l5BarrelRate.toFixed(0)}%` });
+  }
+  if (b.l5Events === 0) signals.push({ type: 'cold', text: '❄ No L5 contact' });
+
+  // Season barrel signals
+  if (b.barrelRate >= 15) signals.push({ type: 'fire', text: `💣 ${b.barrelRate.toFixed(0)}% barrel (PF)` });
+
+  // Park / weather signals
+  if (parkFactor >= 1.08) signals.push({ type: 'good', text: `🏟️ ${parkFactor.toFixed(2)}x park` });
+  if (parkFactor <= 0.92) signals.push({ type: 'cold', text: `🧊 ${parkFactor.toFixed(2)}x park` });
+  if (weatherFactor >= 1.05) signals.push({ type: 'good', text: `☀ +${((weatherFactor-1)*100).toFixed(0)}% wx` });
+  if (weatherFactor <= 0.95) signals.push({ type: 'cold', text: `🌧 ${((weatherFactor-1)*100).toFixed(0)}% wx` });
+
+  // Savant batter signals (side-specific when opposing pitcher known)
+  if (savantBatter) {
+    const pSide = p?.throws === 'L' ? 'L' : 'R';
+    const sidePullAir = savantBatter[`sv_pullAirRate_vs${pSide}`];
+    const sideBlasts = savantBatter[`sv_blastSwing_vs${pSide}`];
+    const sideBatSpeed = savantBatter[`sv_batSpeed_vs${pSide}`];
+
+    if (sidePullAir != null && sidePullAir >= 0.26) {
+      signals.push({ type: 'fire', text: `📐 ${(sidePullAir*100).toFixed(0)}% Pull Air vs ${pSide}HP` });
+    }
+    if (savantBatter.sv_brlPA != null && savantBatter.sv_brlPA >= 6) {
+      signals.push({ type: 'fire', text: `💣 ${savantBatter.sv_brlPA.toFixed(1)}% Brls/PA szn` });
+    }
+    if (savantBatter.sv_barrelPct != null && savantBatter.sv_barrelPct >= 14) {
+      signals.push({ type: 'hot', text: `🎯 ${savantBatter.sv_barrelPct.toFixed(0)}% Brl% szn` });
+    }
+    if (sideBatSpeed != null && sideBatSpeed >= 76) {
+      signals.push({ type: 'hot', text: `⚡ ${sideBatSpeed.toFixed(1)} bat speed vs ${pSide}HP` });
+    }
+    if (sideBlasts != null && sideBlasts >= 0.14) {
+      signals.push({ type: 'fire', text: `💥 ${(sideBlasts*100).toFixed(0)}% Blasts/Sw vs ${pSide}HP` });
+    }
+  }
+
+  // Savant pitcher-allowed signals (bad pitcher matchup = good for hitter)
+  if (savantPitcher) {
+    const sideKey = b.batSide === 'S' ? 'R' : (b.batSide || 'R');
+    if (savantPitcher.sv_brlPctAllowed != null && savantPitcher.sv_brlPctAllowed >= 10) {
+      signals.push({ type: 'good', text: `🎯 P: ${savantPitcher.sv_brlPctAllowed.toFixed(1)}% Brl allowed` });
+    }
+    const pullAirAllowed = savantPitcher[`sv_pullAirRateAllowed_vs${sideKey}HB`];
+    if (pullAirAllowed != null && pullAirAllowed >= 0.24) {
+      signals.push({ type: 'good', text: `📐 P: ${(pullAirAllowed*100).toFixed(0)}% Pull Air allowed vs ${sideKey}HB` });
+    }
+  }
+
+  // Platoon edge marker (just info, not weighted — the split data already encodes the edge)
+  if (p?.throws && b.batSide && b.batSide !== 'S') {
+    if (b.batSide !== p.throws) {
+      signals.push({ type: 'good', text: `🎯 Platoon edge ${b.batSide}HB vs ${p.throws}HP` });
+    } else {
+      signals.push({ type: 'cold', text: `⚔ Same-side ${b.batSide}HB vs ${p.throws}HP` });
+    }
+  }
+
+  return signals;
+}
+
+// =========================================================================
+// RENDER
+// =========================================================================
+// =========================================================================
+// MAIN TAB NAVIGATION
+// =========================================================================
+function switchMainTab(tabId) {
+  document.querySelectorAll('.main-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tabId);
+  });
+  document.querySelectorAll('.tab-pane').forEach(p => {
+    p.classList.toggle('active', p.id === `tab-${tabId}`);
+  });
+  // Lazy-render the by-game view when user switches to it
+  if (tabId === 'bygame') renderByGame();
+  // Scroll to top of tab on switch (iOS nicety)
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// =========================================================================
+// BY-GAME VIEW — top 4 hitters per scheduled game
+// =========================================================================
+function renderByGame() {
+  const container = document.getElementById('bygame-container');
+  const meta = document.getElementById('bygame-meta');
+
+  if (!state.rankings.length || !state.schedule.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">⚾</div>
+        <div class="title">${!state.schedule.length ? 'No Games Loaded' : 'No Rankings Yet'}</div>
+        <div class="desc">${!state.schedule.length ? "Tap FETCH TODAY'S GAMES in the DATA tab" : 'Upload CSVs and tap BUILD HR BOARD'}</div>
+      </div>`;
+    meta.textContent = '';
+    return;
+  }
+
+  // Group rankings by batter team → game
+  const gameGroups = {};
+  state.schedule.forEach(g => {
+    gameGroups[g.gamePk || `${g.home}-${g.away}`] = { game: g, hitters: [] };
+  });
+
+  state.rankings.forEach(r => {
+    const team = state.hitterTeams[r.batter.name.toLowerCase()]?.team;
+    if (!team) return;
+    const matchup = state.teamToGame[team];
+    if (!matchup) return;
+    const gameKey = matchup.game.gamePk || `${matchup.game.home}-${matchup.game.away}`;
+    if (gameGroups[gameKey]) {
+      gameGroups[gameKey].hitters.push({ ...r, team, isHome: matchup.isHome });
+    }
+  });
+
+  // Sort hitters within each game by composite score, take top 4
+  Object.values(gameGroups).forEach(g => {
+    g.hitters.sort((a, b) => b.scores[state.scoringMethod] - a.scores[state.scoringMethod]);
+    g.hitters = g.hitters.slice(0, 4);
+  });
+
+  // Sort games by total top-4 score (most HR-rich games first)
+  const gamesArr = Object.values(gameGroups)
+    .filter(g => g.hitters.length > 0)
+    .sort((a, b) => {
+      const aTotal = a.hitters.reduce((s, h) => s + h.scores[state.scoringMethod], 0);
+      const bTotal = b.hitters.reduce((s, h) => s + h.scores[state.scoringMethod], 0);
+      return bTotal - aTotal;
+    });
+
+  meta.textContent = `${gamesArr.length} games · ${gamesArr.reduce((s,g) => s + g.hitters.length, 0)} hitters`;
+
+  const html = gamesArr.map(g => {
+    const game = g.game;
+    const homeP = game.homePitcher;
+    const awayP = game.awayPitcher;
+    const hittersHTML = g.hitters.map((h, idx) => {
+      const opp = h.isHome ? awayP : homeP;
+      const oppThw = opp?.throws || '?';
+      const meta = `${h.team} · ${h.batter.batSide || '?'}HB · ${h.batter.events} BBE · L5G ${h.batter.l5Games || 0}`;
+      const oddsHTML = h.odds && h.odds !== '—' ? `<div class="bygame-hitter-odds">${h.odds}</div>` : '';
+      return `
+        <div class="bygame-hitter h${idx+1}">
+          <div class="bygame-hitter-info">
+            <div class="bygame-hitter-name">${h.batter.name}</div>
+            <div class="bygame-hitter-meta">${meta} · vs ${oppThw}HP · M${h.matchupScore.toFixed(0)} R${h.streakScore.toFixed(0)} P${h.powerScore.toFixed(0)}</div>
+            ${oddsHTML}
+          </div>
+          <div class="bygame-hitter-score">${h.scores[state.scoringMethod].toFixed(0)}</div>
+        </div>`;
+    }).join('');
+
+    const venue = game.venue || '';
+    const time = game.time || '';
+    return `
+      <div class="bygame-card">
+        <div class="bygame-header">
+          <div class="bygame-teams">${game.away} @ ${game.home}</div>
+          <div class="bygame-meta">${venue}<br>${time}</div>
+        </div>
+        <div class="bygame-pitchers">
+          <div class="bygame-pitcher">
+            <span class="bygame-pitcher-label">${game.away} SP</span>
+            <span class="bygame-pitcher-name">${awayP?.fullName || 'TBD'}<span class="phand ${awayP?.throws === 'L' ? 'lhp' : ''}">${awayP ? awayP.throws + 'HP' : ''}</span></span>
+          </div>
+          <div class="bygame-pitcher" style="text-align:right;">
+            <span class="bygame-pitcher-label">${game.home} SP</span>
+            <span class="bygame-pitcher-name">${homeP?.fullName || 'TBD'}<span class="phand ${homeP?.throws === 'L' ? 'lhp' : ''}">${homeP ? homeP.throws + 'HP' : ''}</span></span>
+          </div>
+        </div>
+        ${hittersHTML}
+      </div>`;
+  }).join('');
+
+  container.innerHTML = `<div class="bygame-grid">${html}</div>`;
+}
+
+function renderBoard() {
+  const container = document.getElementById('board-container');
+  let data = [...state.rankings];
+  if (state.filter) data = data.filter(r => r.batter.name.toLowerCase().includes(state.filter));
+
+  const sortKey = state.sortBy;
+  data.sort((a, b) => {
+    switch(sortKey) {
+      case 'score': return b.scores[state.scoringMethod] - a.scores[state.scoringMethod];
+      case 'power': return b.powerScore - a.powerScore;
+      case 'matchup': return b.matchupScore - a.matchupScore;
+      case 'hrparks': return (b.batter.avgHRParks || 0) - (a.batter.avgHRParks || 0);
+      case 'streak': return b.streakScore - a.streakScore;
+      case 'odds': {
+        const oa = parseInt(a.odds), ob = parseInt(b.odds);
+        if (isNaN(oa)) return 1;
+        if (isNaN(ob)) return -1;
+        return oa - ob;
+      }
+      default: return 0;
+    }
+  });
+
+  if (!data.length) {
+    container.innerHTML = '<div class="empty-state"><div class="icon">🔍</div><div class="title">No Results</div><div class="desc">Check filter or data</div></div>';
+    return;
+  }
+
+  container.innerHTML = '<div class="board-grid">' + data.map((r, i) => renderCard(r, i + 1)).join('') + '</div>';
+}
+
+function renderCard(r, rank) {
+  const b = r.batter;
+  const score = r.scores[state.scoringMethod];
+  const tierClass = r.tier ? `tier-${r.tier}` : '';
+  const tierBadge = r.tier ? `<div class="tier-badge ${r.tier}">${r.tier}</div>` : '';
+
+  const factorBar = (label, val, maxVal, suffix = '') => {
+    if (val === null || val === undefined || isNaN(val)) return '';
+    const pct = Math.max(0, Math.min(100, (val / maxVal) * 100));
+    return `
+      <div class="factor">
+        <div class="factor-label">${label}<span class="factor-value">${val.toFixed(1)}${suffix}</span></div>
+        <div class="factor-bar"><div class="factor-fill" style="width:${pct}%;"></div></div>
+      </div>`;
+  };
+
+  const pitcher = r.opposingPitcher;
+  const pitcherName = pitcher?.name || 'TBD';
+
+  let wxStrip = '';
+  if (r.weather?.hours) {
+    const h = r.weather.hours[0];
+    const boost = r.weatherFactor > 1.03;
+    const hurt = r.weatherFactor < 0.97;
+    wxStrip = `
+      <div class="weather-strip">
+        <div class="wx-item">🌡 <span class="wx-val">${Math.round(h.temp)}°</span></div>
+        <div class="wx-item">💨 <span class="wx-val">${Math.round(h.windSpeed)}mph</span></div>
+        <div class="wx-item">💧 <span class="wx-val">${Math.round(h.humidity)}%</span></div>
+        <div class="wx-item">📉 <span class="wx-val">${Math.round(h.pressure)}</span></div>
+        <div class="wx-item"><span class="${boost ? 'wx-boost' : hurt ? 'wx-hurt' : ''}">${((r.weatherFactor-1)*100 >= 0 ? '+' : '')}${((r.weatherFactor-1)*100).toFixed(1)}%</span></div>
+      </div>`;
+  } else if (r.weather?.dome === 'closed') {
+    wxStrip = `<div class="weather-strip"><div class="wx-item">🏟️ Dome · Climate controlled</div></div>`;
+  }
+
+  const oddsHtml = r.odds ? `
+    <div class="odds-display">
+      <div class="odds-number">${String(r.odds).startsWith('-') || String(r.odds).startsWith('+') ? r.odds : '+' + r.odds}</div>
+      <div class="odds-label">HR Odds</div>
+    </div>` : '';
+
+  const signalsHtml = r.signals.length ? `
+    <div class="signals-strip">
+      ${r.signals.map(s => `<div class="signal-pill ${s.type}">${s.text}</div>`).join('')}
+    </div>` : '';
+
+  return `
+    <div class="player-card ${tierClass}">
+      <div class="card-header">
+        <div style="display:flex; align-items:center;">
+          <div class="card-rank">${rank}</div>
+          <div class="player-info">
+            <div class="player-name">${b.name}</div>
+            <div class="player-meta">${b.batSide ? b.batSide + 'HB · ' : ''}${b.events} BBE · ${b.ballpark || '—'}</div>
+          </div>
+        </div>
+        ${tierBadge}
+      </div>
+
+      <div class="score-display">
+        <div class="score-number">${score.toFixed(0)}</div>
+        <div class="score-label">${state.scoringMethod}<br>SCORE</div>
+        ${oddsHtml}
+      </div>
+
+      <div class="factors">
+        ${factorBar('Avg HR Parks', b.avgHRParks, 30)}
+        ${factorBar('Max HR Parks', b.maxHRParks, 30)}
+        ${factorBar('Barrel%', b.barrelRate, 25, '%')}
+        ${factorBar('Avg EV', b.avgEV, 100, 'mph')}
+        ${factorBar('Bat Speed', b.avgBatSpeed, 85, 'mph')}
+        ${factorBar('Avg Dist', b.avgDist, 400, 'ft')}
+      </div>
+
+      ${signalsHtml}
+
+      <div class="matchup-strip">
+        <span><span class="vs">vs</span> <span class="pitcher">${pitcherName}</span></span>
+        <span>P: ${r.parkFactor.toFixed(2)}x · M: ${r.matchupScore.toFixed(0)} · Pwr: ${r.powerScore.toFixed(0)}</span>
+      </div>
+
+      ${wxStrip}
+    </div>`;
+}
+
+function toast(msg, type = 'ok') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.3s';
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 300);
+  }, 3500);
+}
+
+init();
+
+// =========================================================================
+// SERVICE WORKER REGISTRATION (PWA)
+// =========================================================================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW registration failed:', err));
+  });
+}
+
+// =========================================================================
+// iOS TOUCH: prevent accidental double-tap zoom on upload cards
+// =========================================================================
+document.addEventListener('touchstart', function(e) {
+  if (e.target.closest('.upload-card') || e.target.closest('.btn')) {
+    // allow native tap behavior for these
+  }
+}, { passive: true });
+</script>
+
+</body>
+</html>

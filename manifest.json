@@ -1,0 +1,25 @@
+{
+  "name": "HR Board — PropFinder HR Model",
+  "short_name": "HR Board",
+  "description": "MLB home run prediction model using PropFinder batted-ball events + Baseball Savant season aggregates + live weather",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0d12",
+  "theme_color": "#0a0d12",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
